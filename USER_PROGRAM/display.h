@@ -26,26 +26,19 @@ typedef enum
 #define DISPLAY_DB2 DISPLAY_2
 #define DISPLAY_ZONE(x)  (x+2)
 
-#define seg_a	7
-#define seg_b	6
-#define seg_c	5
-#define seg_d	0
-#define seg_e	1
-#define seg_f	2
-#define seg_g	3
-#define seg_db  4
+#define seg_a	0
+#define seg_b	1
+#define seg_c	2
+#define seg_d	7
+#define seg_e	6
+#define seg_f	5
+#define seg_g	4 
+#define seg_db  3
 #define dbit(x)  (1<<x)
 
-#define comm_1 7
-#define comm_2 6
-#define comm_3 2
-#define comm_4 1
-#define comm_5 3
-#define comm_6 4
+void Display_Time_Tick(void);
+void PowerOn_Display_Full(void);
 
-//#define catode_display 1
-
-void Refresh_Display(void);
 void Display_CharacterWrite(Display_t sel, char value);
 void Display_DotPointWrite(Display_t sel, bool dot_point);
 

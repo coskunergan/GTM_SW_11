@@ -31,7 +31,8 @@ void USER_PROGRAM_INITIAL(void)
     _ptmaf  =   0;
     _ptmpf  =   0;
     _pton   =   1;         
-    _ptpau  =   0;          
+    _ptpau  =   0;     
+    
 //--------------- 1 mSec Timer Config --------------
     _stmc0  = 0xBF;
     _stmc1  = 0xC1;

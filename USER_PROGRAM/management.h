@@ -12,7 +12,6 @@
 #include "USER_PROGRAM.H"
 
 #define System_Procces() \
-    Refresh_Display();\
     Procces_Uart();\
     Procces_Scheduled_Timer();\
     Key_Procces();\

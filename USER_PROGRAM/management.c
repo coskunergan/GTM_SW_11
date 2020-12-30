@@ -63,18 +63,7 @@ void System_Initalize(void) // 6 zone ok
     Buzzer_Beep(START_BEEP_MS);
 #endif
 
-    Display_CharacterWrite(DISPLAY_DB1, '8');
-    Display_CharacterWrite(DISPLAY_DB2, '8');
-    Display_DotPointWrite(DISPLAY_DB1, TRUE);
-    Display_DotPointWrite(DISPLAY_DB2, TRUE);
-    Display_CharacterWrite(DISPLAY_ZONE(ZONE1), '8');
-    Display_CharacterWrite(DISPLAY_ZONE(ZONE2), '8');
-    Display_CharacterWrite(DISPLAY_ZONE(ZONE3), '8');
-    Display_CharacterWrite(DISPLAY_ZONE(ZONE4), '8');
-    Display_DotPointWrite(DISPLAY_ZONE(ZONE1), TRUE);
-    Display_DotPointWrite(DISPLAY_ZONE(ZONE2), TRUE);
-    Display_DotPointWrite(DISPLAY_ZONE(ZONE3), TRUE);
-    Display_DotPointWrite(DISPLAY_ZONE(ZONE4), TRUE);
+    PowerOn_Display_Full();
 
     Stop_All_Timers();
 
@@ -745,10 +734,10 @@ DEFINE_ISR(TIMER_ISR, 0x18)   // 1mSec 6 zone ok
     Fan_Control_Tick_Ms();
 
     Buzzer_Ms_Tick();
-
 #ifdef CN4_LED_PWM
     Led_Pwm_Ms_Tick();
 #endif
+    Display_Time_Tick();
 }
 /****************************************************************************/
 void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok

@@ -38,9 +38,6 @@
 #define PWM_595_CLK _pa2
 #define PWM_595_DTA _pa0
 
-#define INFLOW_PWM  	_pa2
-#define INFLOW_ON_OFF 	_pa0
-
 #define IRDA_PIN   _pa1
 
 #define TM1652_Lup      _pa6
