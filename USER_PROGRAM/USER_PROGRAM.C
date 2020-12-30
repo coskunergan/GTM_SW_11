@@ -13,33 +13,40 @@
 /****************************************************************************/
 void USER_PROGRAM_INITIAL(void)
 {
-	/*
-    _pdc = 0;
-    _pbc = 0;
-    _pac = 0x08;
-    _pcc = 0;
-    _pc = 0;
-    _pb2 = 1;
-
-    _ptm1c0 = 0x38; // 1mSec Timer
-    _ptm1c1 = 0xC1;
-    _ptm1al = 250;
-    _ptm1ah =  0;
-    _ptma1e = 1;
-    _ptmp1e = 0;
-    _ptma1f = 0;
-    _pt1on  = 1;
-    _pt1pau = 0;
-
-    _ctm0c0 = 0x8F; // Buzzer Pwm
-    _ctm0c1 = 0xA8;
-    _ctm0al = 448 % 256;
-    _ctm0ah = 448 / 256;
-    _ctma0e = 0;
-    _ctmp0e = 0;
-    _ct0on  = 1;
-    _ct0pau = 0;
-    */
+	_pac=0;
+	_pbc=0x08;
+	_pcc=0;
+	_pdc=0;	
+	_pec=0;
+	_pfc=0;
+//--------------- Buzzer PWM Config ---------------
+    _ptmc0  = 0xAF;
+    _ptmc1  = 0xA0;
+    _ptmal   =  125 % 256;  //  PWM duty 50%
+    _ptmah   =  125 / 256;
+    _ptmrpl  =  250 % 256;  //  PWM Period 250us PTnClk =fH/16 = 1Mhz
+    _ptmrph  =  250 / 256;
+    _ptmae  =   0;
+    _ptmpe  =   0;
+    _ptmaf  =   0;
+    _ptmpf  =   0;
+    _pton   =   1;         
+    _ptpau  =   0;          
+//--------------- 1 mSec Timer Config --------------
+    _stmc0  = 0xBF;
+    _stmc1  = 0xC1;
+    _stmal  =   312 % 256; //  1KHz
+    _stmah  =   312 / 256;
+    _stmrp  =   0;
+    _stmpe  =   0;
+    _stmpf  =   0;
+    _stmae  =   1;
+    _stmaf  =   0;
+    _ston   =   1;
+    _stpau  =   0;
+    _mf1f   =   0;
+    _mf1e   =   1; 
+//-------------------------------------------------   
 
     Uart_Init();
 

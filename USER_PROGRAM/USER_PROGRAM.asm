@@ -37,17 +37,23 @@ USER_PROGRAM_CODE   .SECTION   'CODE'
 _USER_PROGRAM_INITIAL:;;* USER_PROGRAM_INITIAL *
                       ;;************************
 
-               CLR     PAC
-               CLR     PA
-               CLR     PBC
-               CLR     PB
-               CLR  PCC
-               CLR  PC
-               CLR	PDC
-               CLR	PD
-              
 
-                
+                CLR     PAC
+                CLR     PBC
+                CLR     PCC
+                CLR     PDC
+                CLR     PEC
+                CLR     PFC
+
+                CLR     PA 
+                CLR     PB 
+                CLR     PC 
+                CLR     PD 
+                CLR     PE 
+                CLR     PF 
+
+
+
                 RET
 
 
@@ -62,33 +68,27 @@ _USER_PROGRAM_INITIAL:;;* USER_PROGRAM_INITIAL *
 ;;***********************************************************                           
                 ;;********************
 _USER_PROGRAM:  ;;USER PROGRAM ENTRY *
-                ;;*******************
-                
-                
-
-
-
-
+                ;;********************
 
                 SNZ     _SCAN_CYCLEF
                 RET
-                CLR     PAC.4
-               ; SNZ     _ANY_KEY_PRESSF
-               ; CLR     PA.4
-               ; SZ      _ANY_KEY_PRESSF
-               ; SET     PA.4
+
+
+                ;-TEST
+                LCLR     PAS0.2
+                LCLR     PAS0.3
+                CLR     PAC.1
               
-                CALL    _GET_KEY_BITMAP
-                MOV     A,_DATA_BUF[0]
-                OR      A,_DATA_BUF[1]
-                SZ      Z
-                CLR     PA.4
-                SNZ     Z
-                SET     PA.4
-              ;  SZ      _DATA_BUF[0].0
-              ;  SET     PA.1
-              ;  SNZ     _DATA_BUF[0].0
-              ;  CLR     PA.1
+                SNZ     _ANY_KEY_PRESSF
+                CLR     PA.1
+                SZ      _ANY_KEY_PRESSF
+                SET     PA.1
+             ;
+             ;  CALL    _GET_KEY_BITMAP
+             ;  SZ      _DATA_BUF[0].0
+             ;  SET     PA.1
+             ;  SNZ     _DATA_BUF[0].0
+             ;  CLR     PA.1
 
               ; ;-TEST
               ; CLR     PAC.3

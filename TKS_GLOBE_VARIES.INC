@@ -52,28 +52,28 @@ ENDIF
 #define DebounceTimes           2       ;0=40ms; 7=110ms    ref(5~7)
 
 ;-numeric operate ; range 0 ~ 15; function: Time period to calibrate ref(4~8)
-#define AutoCalibrationPeriod   11      ;auto calibration period select 0=80ms .....15=1280ms
+#define AutoCalibrationPeriod   9       ;auto calibration period select 0=80ms .....15=1280ms
 
 ;-bit operate                   ; function: Sensitive double up
 #define HighSensitive           0       ;0=Normal ; 1=High Sensitive
 
 ;-numeric operate ; range 0 ~ 15; function: key holding time ,if time out will reset key status to non-press
-#define MaximumKeyHoldTime      11       ;0=disable ; 1=4 secend ...... 15=60secend
+#define MaximumKeyHoldTime      9       ;0=disable  ; 1=4 secend ...... 15=60secend
 
 ;-bit operate ; range 0/1       ; function: Fasting internal singal filter speed led key response faster
-#define FastResponse            1       ;0=Normal ; 1=Fast Response
+#define FastResponse            1       ;0=Normal   ; 1=Fast Response
 
 ;-bit operate ; range 0/1       ; function: enalbe hardware hopping function
-#define AutoFrequencyHopping    1       ;0=disable ; 1=enable
+#define AutoFrequencyHopping    1       ;0=disable  ; 1=enable
 
 ;-bit operate ; range 0/1       ; function: only one or all key active at the same time
-#define OneKeyActive            0       ;0=all key active ; 1=one key active
+#define OneKeyActive            0       ;0=all key  ; 1=one key {active}
 
 ;-bit operate ; range 0/1       ; function: Low power consumption
-#define PowerSave               0       ;0=disable ; 1=power save mode
+#define PowerSave               0       ;0=disable  ; 1=power save mode
 
 ;-bit operate ; range 0/1       ; function: Noise interfere protect to prevent false trigger
-#define NoiseProtect            0       ;0=disable ; 1=enable
+#define NoiseProtect            1       ;0=disable  ; 1=enable
 
 ;-bit operate ; range 0/1       ; function: moving calibration signal whatever key press or not
 #define MovingCalibration       1       ;0=calibrate when key non press
@@ -82,27 +82,27 @@ ENDIF
 
 
 ;-Key threshold define
-#define Key1Threshold           13     ;suggestion range 10 ~ 64  10~40
-#define Key2Threshold           13
-#define Key3Threshold           13
-#define Key4Threshold           13
+#define Key1Threshold           15     ;suggestion range 10 ~ 64  10~40
+#define Key2Threshold           15
+#define Key3Threshold           15
+#define Key4Threshold           15
 ;--
-#define Key5Threshold           13
-#define Key6Threshold           13
-#define Key7Threshold           13
-#define Key8Threshold           13
+#define Key5Threshold           15
+#define Key6Threshold           15
+#define Key7Threshold           15
+#define Key8Threshold           15
 ;--
-#define Key9Threshold           13
-#define Key10Threshold          13
-#define Key11Threshold          13
-#define Key12Threshold          13
+#define Key9Threshold           15
+#define Key10Threshold          15
+#define Key11Threshold          15
+#define Key12Threshold          15
 ;--
-#define Key13Threshold          13
-#define Key14Threshold          13
-#define Key15Threshold          13
-#define Key16Threshold          13
+#define Key13Threshold          15
+#define Key14Threshold          15
+#define Key15Threshold          15
+#define Key16Threshold          15
 ;--
-#define Key17Threshold          13
+#define Key17Threshold          15
 #define Key18Threshold          15
 #define Key19Threshold          15
 #define Key20Threshold          15
@@ -123,7 +123,7 @@ ENDIF
 ;-DEFINE PIN AS I/O OR TOUCH INPUT
 ;---------------------------------
 ;                               :.3.:.:.:.:.2.:.:.:.:.1.:.:.:.:.B   ;0=IO
-#define IO_TOUCH_ATTR           00000000000000111100011011111111B;0=IO ; 1=TOUCH INPUT
+#define IO_TOUCH_ATTR           00001110110011111110111111001110B   ;1=TOUCH INPUT
 ;                               21^987654321^987654321^987654321B   ;KEY32~KEY1
 
 
@@ -135,3 +135,5 @@ ENDIF
 #define GlobeOptionC            (MovingCalibration<<7)|(PowerSave<<6)|(OneKeyActive<<5)|(NoiseProtect<<4)|(AutoFrequencyHopping<<3)|(FastResponse<<2)
 
 ENDIF
+;//*/
+

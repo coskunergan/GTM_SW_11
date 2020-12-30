@@ -9,7 +9,7 @@
 #include "management.h"
 
 //-------------------------------
-uint16_t Key_Value;
+uint32_t Key_Value;
 uint8_t Slider_Value;
 System_t System;
 Global_Flag_t Flag;
@@ -107,9 +107,6 @@ void System_Shutdown(void) // 6 zone ok
     {
         Stop_Timer(ZONE1_ALARM_TIMER + i);
     }
-#ifdef CN4_INFLOW
-    Inflow_Shutdown();
-#endif
     Stop_Timer(DISPLAY_CLEAR_TIMER);
 }
 /****************************************************************************/
@@ -268,10 +265,7 @@ void Time_Display_Procces(void) // 6 zone ok
         Display_Show_Point[DISPLAY_5][0] = Display_Show_Point[DISPLAY_5][1] = RESET;
         Display_Show_Point[DISPLAY_6][0] = Display_Show_Point[DISPLAY_6][1] = RESET;
     }
-#ifdef CN4_INFLOW
-    if(Flag.Inflow_Setable == RESET)
-#endif
-    {
+    
         if(Flag.Select_Timer_Display == SET)
         {
             if(Timer_Set_Value)
@@ -338,7 +332,7 @@ void Time_Display_Procces(void) // 6 zone ok
                 Display_Show_Char[DISPLAY_6][0] = Display_Show_Char[DISPLAY_6][1] = ((delay / 600) % 10) + '0';
             }
         }
-    }
+    
     if(Alarm_Repeat_Counter)
     {
         Display_Show_Char[DISPLAY_5][0] = '0';
@@ -739,9 +733,10 @@ void Procces_Uart_Received(void)
     }
 }
 /****************************************************************************/
-DEFINE_ISR(TIMER_ISR, 0x1C)   // 1mSec 6 zone ok
+DEFINE_ISR(TIMER_ISR, 0x18)   // 1mSec 6 zone ok
 {
-  //  _ptma1f = 0;
+    _stmaf = 0;
+    _stmpf = 0;
 
     Uart_Ms_Tick();
 
@@ -753,9 +748,6 @@ DEFINE_ISR(TIMER_ISR, 0x1C)   // 1mSec 6 zone ok
 
 #ifdef CN4_LED_PWM
     Led_Pwm_Ms_Tick();
-#endif
-#ifdef CN4_INFLOW
-    Inflow_Pwm_Tick();
 #endif
 }
 /****************************************************************************/
@@ -824,13 +816,6 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
         case MENU_TIMEOUT_TIMER:
             Flag.Select_Timer_Display = RESET;
             Select_Zone = ZONE_NONE;
-#ifdef CN4_INFLOW
-            if(Flag.Inflow_Setable == SET)
-            {
-                Flag.Inflow_Setable = RESET;
-                Stop_Timer(DISPLAY_CLEAR_TIMER);
-            }
-#endif
             break;
         case UART_PROCCES_TIMER:
             Start_Timer(UART_PROCCES_TIMER, UART_PROCCES_TIMEOUT);
@@ -1165,12 +1150,11 @@ void Key_Procces(void)
     if(SCAN_CYCLEF) // 10ms
     {
         GET_KEY_BITMAP();
-        Key_Value = 0;
         disableinterrupt();
-        DATA_BUF[2] <<= 4;
-        Key_Value |= DATA_BUF[0];
-        Key_Value |= (uint16_t)((uint16_t)DATA_BUF[1] << 8);
-        Key_Value |= (uint16_t)((uint16_t)DATA_BUF[2] << 8);
+        Key_Value = (uint32_t)((uint32_t)DATA_BUF[0] && 0xFF);
+        Key_Value |= (uint32_t)((uint32_t)DATA_BUF[1] << 8);
+        Key_Value |= (uint32_t)((uint32_t)DATA_BUF[2] << 16);
+        Key_Value |= (uint32_t)((uint32_t)DATA_BUF[3] << 24);
         enableinterrupt();
     }
     //-------------------
@@ -1212,40 +1196,6 @@ void Key_Procces(void)
                 case KEY_ON_OFF:
                     Buzzer_Beep(KEY_BEEP_MS);
                     System_Shutdown();
-                    break;
-                case KEY_TIMER:
-                    Buzzer_Beep(KEY_BEEP_MS);
-#ifdef CN4_INFLOW
-                    if(Flag.Inflow_Setable == SET)
-                    {
-                        Flag.Inflow_Setable = RESET;
-                        Stop_Timer(DISPLAY_CLEAR_TIMER);
-                    }
-#endif
-                    if(Alarm_Repeat_Counter)
-                    {
-                        Alarm_Repeat_Counter = 0;
-                    }
-                    else if(Flag.Select_Timer_Display == RESET)
-                    {
-                        if(Select_Zone != ZONE_NONE)
-                        {
-                            if(Zone_Step[Select_Zone] > STEP_0)
-                            {
-                                Flag.Select_Timer_Display = SET;
-                            }
-                        }
-                        else
-                        {
-                            Flag.Select_Timer_Display = SET;
-                        }
-                        Timer_Set_Value = DEFAULT_TIME_VALUE;
-                    }
-                    else
-                    {
-                        Flag.Select_Timer_Display = RESET;
-                        Select_Zone = ZONE_NONE;
-                    }
                     break;
                 case KEY_BOOST:
                     Slider_Value = STEP_B;
@@ -1301,13 +1251,6 @@ void Key_Procces(void)
 #endif
                     {
                         Buzzer_Beep(KEY_BEEP_MS);
-#ifdef CN4_INFLOW
-                        if(Flag.Inflow_Setable == SET)
-                        {
-                            Flag.Inflow_Setable = RESET;
-                            Stop_Timer(DISPLAY_CLEAR_TIMER);
-                        }
-#endif
                         if(Select_Zone == ZONE1)
                         {
                             Select_Zone = ZONE_NONE;
@@ -1331,13 +1274,6 @@ void Key_Procces(void)
                         Zone_Step[ZONE1] = STEP_0;
                     }
 #endif
-#ifdef CN4_INFLOW
-                    if(Flag.Inflow_Setable == SET)
-                    {
-                        Flag.Inflow_Setable = RESET;
-                        Stop_Timer(DISPLAY_CLEAR_TIMER);
-                    }
-#endif
                     if(Select_Zone == ZONE2)
                     {
                         Select_Zone = ZONE_NONE;
@@ -1357,13 +1293,6 @@ void Key_Procces(void)
 #endif
                     {
                         Buzzer_Beep(KEY_BEEP_MS);
-#ifdef CN4_INFLOW
-                        if(Flag.Inflow_Setable == SET)
-                        {
-                            Flag.Inflow_Setable = RESET;
-                            Stop_Timer(DISPLAY_CLEAR_TIMER);
-                        }
-#endif
                         if(Select_Zone == ZONE3)
                         {
                             Select_Zone = ZONE_NONE;
@@ -1387,13 +1316,6 @@ void Key_Procces(void)
                         Zone_Step[ZONE3] = STEP_0;
                     }
 #endif
-#ifdef CN4_INFLOW
-                    if(Flag.Inflow_Setable == SET)
-                    {
-                        Flag.Inflow_Setable = RESET;
-                        Stop_Timer(DISPLAY_CLEAR_TIMER);
-                    }
-#endif
                     if(Select_Zone == ZONE4)
                     {
                         Select_Zone = ZONE_NONE;
@@ -1407,96 +1329,41 @@ void Key_Procces(void)
                         Start_Timer(ZONE4_PAN_TIMER, PAN_TIMEOUT);
                     }
                     break;
-                case KEY_S1:
-                case KEY_S1|KEY_S2:
-                    Buzzer_Beep(KEY_BEEP_MS);
+                case KEY_DEC:
                     if(Timer_Set_Value)
                     {
                         Timer_Set_Value--;
                     }
-#ifndef SLIDER_MODE
-#ifdef CN4_INFLOW
-                    if(Flag.Inflow_Setable == SET)
-                    {
-                        Inflow_Decrease();
-                        Display_Show_Char[DISPLAY_6][0] = Display_Show_Char[DISPLAY_6][1] = Inflow_GetLevel() + '0';
-                        Display_Show_Point[DISPLAY_6][0] = Display_Show_Point[DISPLAY_6][1] = Inflow_GetLevel() + '0';
-                        Start_Timer(DISPLAY_CLEAR_TIMER, MENU_TIMEOUT);
-                    }
-#endif
-                    if(Slider_Value > 0)
-                    {
-                        Slider_Value--;
-                    }
-#endif
-                    break;
-#ifdef SLIDER_MODE
-                case KEY_S2:
-                case KEY_S5:
-                    Buzzer_Beep(KEY_BEEP_MS);
-                    break;
-#endif
-#ifndef SLIDER_MODE
-                case KEY_S3:
-                case KEY_S3|KEY_S4:
-                case KEY_S4:
-                    Buzzer_Beep(KEY_BEEP_MS);
-                    if(Select_Zone != ZONE_NONE)
-                    {
-                        Select_Zone = ZONE_NONE;
-                    }
-#ifdef CN4_INFLOW
-                    if(Flag.Inflow_Setable == RESET)
-                    {
-                        Flag.Inflow_Setable = SET;
-                        Display_Show_Char[DISPLAY_5][0] = Display_Show_Char[DISPLAY_5][1] = 'F';
-                        Display_Show_Point[DISPLAY_5][0] = Display_Show_Point[DISPLAY_5][1] = 'F';
-                        Display_Show_Char[DISPLAY_6][0] = Display_Show_Char[DISPLAY_6][1] = Inflow_GetLevel() + '0';
-                        Display_Show_Point[DISPLAY_6][0] = Display_Show_Point[DISPLAY_6][1] = Inflow_GetLevel() + '0';
-                        Start_Timer(DISPLAY_CLEAR_TIMER, MENU_TIMEOUT);
-                    }
-                    else
-                    {
-                        Flag.Inflow_Setable = RESET;
-                        Stop_Timer(DISPLAY_CLEAR_TIMER);
-                    }
-#endif
-                    break;
-#endif
-                case KEY_S6:
-                case KEY_S5|KEY_S6:
+                case KEY_INC:
                     Buzzer_Beep(KEY_BEEP_MS);
                     if(Timer_Set_Value < 99)
                     {
                         Timer_Set_Value++;
                     }
-#ifndef SLIDER_MODE
-#ifdef CN4_INFLOW
-                    if(Flag.Inflow_Setable == SET)
+                    if(Alarm_Repeat_Counter)
                     {
-                        Inflow_Increase();
-                        if(Inflow_GetLevel() == INFLOW_LEVEL_P)
+                        Alarm_Repeat_Counter = 0;
+                    }
+                    else if(Flag.Select_Timer_Display == RESET)
+                    {
+                        if(Select_Zone != ZONE_NONE)
                         {
-                            Display_Show_Char[DISPLAY_6][0] = Display_Show_Char[DISPLAY_6][1] = 'P';
-                            Display_Show_Point[DISPLAY_6][0] = Display_Show_Point[DISPLAY_6][1] = 'P';
+                            if(Zone_Step[Select_Zone] > STEP_0)
+                            {
+                                Flag.Select_Timer_Display = SET;
+                            }
                         }
                         else
                         {
-                            Display_Show_Char[DISPLAY_6][0] = Display_Show_Char[DISPLAY_6][1] = Inflow_GetLevel() + '0';
-                            Display_Show_Point[DISPLAY_6][0] = Display_Show_Point[DISPLAY_6][1] = Inflow_GetLevel() + '0';
+                            Flag.Select_Timer_Display = SET;
                         }
-                        Start_Timer(DISPLAY_CLEAR_TIMER, MENU_TIMEOUT);
+                        Timer_Set_Value = DEFAULT_TIME_VALUE;
                     }
-#endif
-                    if(Slider_Value == 9)
+                    else
                     {
-                        Slider_Value = 0;
+                        Select_Zone = ZONE_NONE;
                     }
-                    else if(Slider_Value < 9)
-                    {
-                        Slider_Value++;
-                    }
-#endif
+                    break;
                 default:
                     break;
             }
@@ -1511,7 +1378,7 @@ void Key_Procces(void)
             Key_Value = KEY_ON_OFF;
         }
         //----------
-        for(j = i = 0; i < 16; i++)
+        for(j = i = 0; i < 32; i++)
         {
             if((Key_Value >> i) & 0x1)
             {
@@ -1535,7 +1402,6 @@ void Key_Procces(void)
             Start_Timer(DISPLAY_FLIP_TIMER, DISPLAY_FLIP_TIMEOUT); // for key sync.
         }
         Start_Timer(MENU_TIMEOUT_TIMER, MENU_TIMEOUT); // for key sync.
-#ifdef SLIDER_MODE
         switch(Key_Value)
         {
             case KEY_S1:
@@ -1574,7 +1440,6 @@ void Key_Procces(void)
             default:
                 break;
         }
-#endif
     }
 }
 /****************************************************************************/

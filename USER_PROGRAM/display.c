@@ -54,24 +54,7 @@ volatile uint8_t display_buffer[NUMBEROFDISPLAY];
 /****************************************************************************/
 void HC595SendValue(uint16_t value) 
 {
-	uint16_t i=0x8000;
-	while(i)
-	{		
-		if(value & i)
-		{			
-			DS_595_pin_high;
-		}
-		else
-		{
-			DS_595_pin_low;
-		}				
-		SH_CP_595_pin_high;
-		i>>=1;		
-		SH_CP_595_pin_low;		
-	}		
-	ST_CP_595_pin_high;
-	_nop();	
-	ST_CP_595_pin_low;
+
 }
 /****************************************************************************/
 void Refresh_Display(void)

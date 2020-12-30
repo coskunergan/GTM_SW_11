@@ -19,8 +19,6 @@
 //!!!!!!!!!!!!!!!!!!!!!!!!
 
 #define CN4_LED_PWM
-//#define CN4_INFLOW
-#define SLIDER_MODE
 //#define FAN_SWAP_ACTIVE // normal ITS slider da bu satir kapali olmali
 #define BRIDGE_AB_ACTIVE
 #define BRIDGE_CD_ACTIVE
@@ -45,25 +43,24 @@
 
 #define IRDA_PIN   _pa1
 
-#define ST_CP_595_pin_low   _pc2=0
-#define ST_CP_595_pin_high  _pc2=1
-#define SH_CP_595_pin_low  	_pc3=0
-#define SH_CP_595_pin_high  _pc3=1
-#define DS_595_pin_low   	_pc1=0
-#define DS_595_pin_high   	_pc1=1
+#define TM1652_Lup      _pa6
+#define TM1652_Rup      _pa7
+#define TM1652_OvenC    _pe4
+#define TM1652_OvenD    _pf2
+//PBS1  PBS17 PBS16 PBS15 PBS14 || PBS13 PBS12 PBS11 PBS10
+//          PB7         PB6            PB5         PB4
+#define BEEP_ON       _pbs11=0;_pbs10=1; // PE4
+#define BEEP_OFF      _pbs11=0;_pbs10=0;
 
-#define BEEP_ON         _pes06=1;     
-#define BEEP_OFF        _pes06=0;_pe3=0;
-
-#define Relay_Pull()    _pa4=1
-#define Relay_Zero()    _pa4=0
+#define Relay_Pull()    _pa5=1
+#define Relay_Zero()    _pa5=0
 
 #ifdef FAN_SWAP_ACTIVE
-#define FAN1_PIN      _pd3
-#define FAN2_PIN      _pd0
+#define FAN1_PIN      _pe6
+#define FAN2_PIN      _pa1
 #else
-#define FAN1_PIN      _pd0
-#define FAN2_PIN      _pd3
+#define FAN1_PIN      _pa1
+#define FAN2_PIN      _pe6
 #endif
 
 #define FAN1_RUN()    FAN1_PIN=1
@@ -77,26 +74,26 @@
 #define FAIL_BEEP_MS		2000
 #define DEFAULT_TIME_VALUE 	10
 
-#define FULL_SEGMENT_TEST_DELAY     _SEC(1)
+#define FULL_SEGMENT_TEST_DELAY         _SEC(1)
 #define ZONE_STATE_PROCCES_TIMEOUT	_MSEC(100)
 #define UART_PROCCES_TIMEOUT		_MSEC(200)
-#define FAN_PROCCES_TIMEOUT			_SEC(1)
+#define FAN_PROCCES_TIMEOUT		_SEC(1)
 #define SYSTEM_OFF_TIMEOUT  		_MIN(1)
-#define ALARM_BEEP_TIMEOUT 			_SEC(30)
-#define BOOST_TIMEOUT   			_MIN(5)
-#define MENU_TIMEOUT    			_SEC(5)
+#define ALARM_BEEP_TIMEOUT 		_SEC(30)
+#define BOOST_TIMEOUT   		_MIN(5)
+#define MENU_TIMEOUT    		_SEC(5)
 #define ZONE_COMMUNICATIN_TIMEOUT 	_SEC(30)
-#define PAN_TIMEOUT  				_SEC(5)
-#define PAN_EXIT_TIMEOUT  			_SEC(55)
+#define PAN_TIMEOUT 			_SEC(5)
+#define PAN_EXIT_TIMEOUT  		_SEC(55)
 #define DISPLAY_FLIP_TIMEOUT  		_MSEC(500)
 #define KEY_LONG_PRESS_TIMEOUT 		_MSEC(1500)
 #define KEY_LOCK_DISPLAY_TIMEOUT 	_SEC(1)
-#define MULTI_KEY_PRESS_TIMEOUT     _SEC(10)
-#define ALARM_TONE_TIMEOUT 			_SEC(1)
+#define MULTI_KEY_PRESS_TIMEOUT         _SEC(10)
+#define ALARM_TONE_TIMEOUT 		_SEC(1)
 #define VERSION_SHOW_TIMEOUT 		_SEC(1)
-#define FAST_KEY_TIMEOUT			_MSEC(500)
-#define POWER_LIMIT_PROCCES_TIMEOUT _MSEC(500)
-#define TIME_DISPLAY_PROCCES_TIMEOUT _MSEC(200)
+#define FAST_KEY_TIMEOUT		_MSEC(500)
+#define POWER_LIMIT_PROCCES_TIMEOUT     _MSEC(500)
+#define TIME_DISPLAY_PROCCES_TIMEOUT    _MSEC(200)
 #define POWER_REDUCTION_TIMEOUT 	_MIN(10)
 #define IRDA_PROCCES_TIMEOUT		_SEC(1)
 #define SYSTEM_SAFETY_TIMEOUT		_MIN(90)
@@ -104,20 +101,26 @@
 
 #define ALARM_REPEAT_VALUE	30
 
-#define KEY_ON_OFF		4
-#define KEY_LOCK		8
-#define KEY_TIMER		1
-#define KEY_BOOST		2
-#define KEY_ZONE1		(1<<12)
-#define KEY_ZONE2		(2<<12)
-#define KEY_ZONE3		(128<<8)
-#define KEY_ZONE4		(64<<8)
-#define KEY_S1			16
-#define KEY_S2			32
-#define KEY_S3			(4<<8)
-#define KEY_S4			(2<<8)
-#define KEY_S5			128
-#define KEY_S6			64
+#define KEY_ON_OFF		(1UL<<16)
+#define KEY_LOCK		(1UL<<15)
+#define KEY_PAUSE		(1UL<<17)
+#define KEY_DEC		        (1UL<<13)
+#define KEY_INC		        (1UL<<14)
+#define KEY_WARM_A              (1UL<<1)
+#define KEY_WARM_B              (1UL<<11)
+#define KEY_S1			(1UL<<2)
+#define KEY_S2			(1UL<<3)
+#define KEY_S3			(1UL<<6)
+#define KEY_S4			(1UL<<7)
+#define KEY_S5			(1UL<<8)
+#define KEY_S6			(1UL<<9)
+#define KEY_BOOST		(1UL<<10)
+
+#define KEY_TIMER		(1UL<<19)
+#define KEY_ZONE1		(1UL<<21)
+#define KEY_ZONE2		(1UL<<22)
+#define KEY_ZONE3		(1UL<<23)
+#define KEY_ZONE4		(1UL<<24)
 
 #define disableinterrupt() 	_emi=0
 #define enableinterrupt() 	_emi=1
@@ -133,4 +136,3 @@
         ZONE2_##x,\
         ZONE3_##x,\
         ZONE4_##x
-        
