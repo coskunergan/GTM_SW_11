@@ -40,10 +40,10 @@
 
 #define IRDA_PIN   _pa1
 
-#define TM1652_Lup      _pa6
-#define TM1652_Rup      _pa7
-#define TM1652_OvenC    _pe4
-#define TM1652_OvenD    _pf2
+#define DISPLAY_A_PIN      _pe4
+#define DISPLAY_B_PIN      _pf2
+#define DISPLAY_C_PIN    _pa6
+#define DISPLAY_D_PIN    _pa7
 //PBS1  PBS17 PBS16 PBS15 PBS14 || PBS13 PBS12 PBS11 PBS10
 //          PB7         PB6            PB5         PB4
 #define BEEP_ON       _pbs11=0;_pbs10=1; // PE4
@@ -68,7 +68,7 @@
 #define KEY_BEEP_MS   		200
 #define START_BEEP_MS   	500
 #define ALARM_BEEP_MS   	500
-#define FAIL_BEEP_MS		2000
+#define FAIL_BEEP_MS		200//0
 #define DEFAULT_TIME_VALUE 	10
 
 #define FULL_SEGMENT_TEST_DELAY         _SEC(1)
@@ -105,19 +105,21 @@
 #define KEY_INC		        (1UL<<14)
 #define KEY_WARM_A              (1UL<<1)
 #define KEY_WARM_B              (1UL<<11)
-#define KEY_S1			(1UL<<2)
-#define KEY_S2			(1UL<<3)
-#define KEY_S3			(1UL<<6)
-#define KEY_S4			(1UL<<7)
-#define KEY_S5			(1UL<<8)
-#define KEY_S6			(1UL<<9)
-#define KEY_BOOST		(1UL<<10)
+#define KEY_SA1			(1UL<<2)
+#define KEY_SA2			(1UL<<3)
+#define KEY_SA3			(1UL<<6)
+#define KEY_SA4			(1UL<<7)
+#define KEY_SA5			(1UL<<8)
+#define KEY_SA6			(1UL<<9)
+#define KEY_SA7 		(1UL<<10)
 
-#define KEY_TIMER		(1UL<<19)
-#define KEY_ZONE1		(1UL<<21)
-#define KEY_ZONE2		(1UL<<22)
-#define KEY_ZONE3		(1UL<<23)
-#define KEY_ZONE4		(1UL<<24)
+#define KEY_SB1			(1UL<<18)
+#define KEY_SB2			(1UL<<19)
+#define KEY_SB3			(1UL<<22)
+#define KEY_SB4			(1UL<<23)
+#define KEY_SB5			(1UL<<25)
+#define KEY_SB6			(1UL<<26)
+#define KEY_SB7 		(1UL<<27)
 
 #define disableinterrupt() 	_emi=0
 #define enableinterrupt() 	_emi=1

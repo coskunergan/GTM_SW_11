@@ -249,115 +249,115 @@ void Time_Display_Procces(void) // 6 zone ok
 
     if(Is_Timer_Active(DISPLAY_CLEAR_TIMER) == RESET)
     {
-        Display_Show_Char[DISPLAY_5][0] = Display_Show_Char[DISPLAY_5][1] = ' ';
-        Display_Show_Char[DISPLAY_6][0] = Display_Show_Char[DISPLAY_6][1] = ' ';
-        Display_Show_Point[DISPLAY_5][0] = Display_Show_Point[DISPLAY_5][1] = RESET;
-        Display_Show_Point[DISPLAY_6][0] = Display_Show_Point[DISPLAY_6][1] = RESET;
+        Display_Show_Char[DISPLAY_TIME_HIGH][0] = Display_Show_Char[DISPLAY_TIME_HIGH][1] = _NULL;
+        Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = _NULL;
+        Display_Show_Point[DISPLAY_TIME_HIGH][0] = Display_Show_Point[DISPLAY_TIME_HIGH][1] = RESET;
+        Display_Show_Point[DISPLAY_TIME_LOW][0] = Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
     }
-    
-        if(Flag.Select_Timer_Display == SET)
+
+    if(Flag.Select_Timer_Display == SET)
+    {
+        if(Timer_Set_Value)
         {
-            if(Timer_Set_Value)
-            {
-                Start_Timer(ZONE1_ALARM_TIMER + Select_Zone, _SEC((uint16_t)(Timer_Set_Value) * 60));
-            }
-            else
-            {
-                Stop_Timer(ZONE1_ALARM_TIMER + Select_Zone);
-            }
-            Display_Show_Char[DISPLAY_5][0] = ((Timer_Set_Value / 10) % 10) + '0';
-            Display_Show_Char[DISPLAY_5][1] = ' ';
-            Display_Show_Char[DISPLAY_6][0] = (Timer_Set_Value % 10) + '0';
-            Display_Show_Char[DISPLAY_6][1] = ' ';
+            Start_Timer(ZONE1_ALARM_TIMER + Select_Zone, _SEC((uint16_t)(Timer_Set_Value) * 60));
         }
         else
         {
-            delay = 0xFFFF;
-            timer = 0xFF;
-            for(zone = 0; zone < (NUMBER_OF_ZONE + 1); zone++) // find to small elapsed time.
+            Stop_Timer(ZONE1_ALARM_TIMER + Select_Zone);
+        }
+        Display_Show_Char[DISPLAY_TIME_HIGH][0] = ((Timer_Set_Value / 10) % 10);
+        Display_Show_Char[DISPLAY_TIME_HIGH][1] = _NULL;
+        Display_Show_Char[DISPLAY_TIME_LOW][0] = (Timer_Set_Value % 10);
+        Display_Show_Char[DISPLAY_TIME_LOW][1] = _NULL;
+    }
+    else
+    {
+        delay = 0xFFFF;
+        timer = 0xFF;
+        for(zone = 0; zone < (NUMBER_OF_ZONE + 1); zone++) // find to small elapsed time.
+        {
+            if(Is_Timer_Active(ZONE1_ALARM_TIMER + zone) == SET)
             {
-                if(Is_Timer_Active(ZONE1_ALARM_TIMER + zone) == SET)
+                temp = Get_Timer_Elapsed(ZONE1_ALARM_TIMER + zone);
+                if(NUMBER_OF_ZONE > zone)
                 {
-                    temp = Get_Timer_Elapsed(ZONE1_ALARM_TIMER + zone);
-                    if(NUMBER_OF_ZONE > zone)
-                    {
-                        Display_Show_Point[zone][0] = Display_Show_Point[zone][1] = SET;
-                    }
-                    else
-                    {
-                        Start_Timer(SYSTEM_OFF_TIMER, SYSTEM_OFF_TIMEOUT); // shift for alarm.
-                        Display_Show_Point[DISPLAY_6][0] = Display_Show_Point[DISPLAY_6][1] = SET;
-                    }
-                    if(temp < delay)
-                    {
-                        delay = temp;
-                        timer = zone;
-                    }
+                    Display_Show_Point[zone][0] = Display_Show_Point[zone][1] = SET;
                 }
                 else
                 {
-                    if(NUMBER_OF_ZONE > zone)
-                    {
-                        Display_Show_Point[zone][0] = Display_Show_Point[zone][1] = RESET;
-                    }
-                    else
-                    {
-                        Display_Show_Point[DISPLAY_6][0] = Display_Show_Point[DISPLAY_6][1] = RESET;
-                    }
+                    Start_Timer(SYSTEM_OFF_TIMER, SYSTEM_OFF_TIMEOUT); // shift for alarm.
+                    Display_Show_Point[DISPLAY_TIME_LOW][0] = Display_Show_Point[DISPLAY_TIME_LOW][1] = SET;
+                }
+                if(temp < delay)
+                {
+                    delay = temp;
+                    timer = zone;
                 }
             }
-            if(timer != 0xFF)
+            else
             {
-                if(NUMBER_OF_ZONE > timer)
+                if(NUMBER_OF_ZONE > zone)
                 {
-                    Display_Show_Point[timer][1] = RESET;
+                    Display_Show_Point[zone][0] = Display_Show_Point[zone][1] = RESET;
                 }
                 else
                 {
-                    Display_Show_Point[DISPLAY_6][1] = RESET;
+                    Display_Show_Point[DISPLAY_TIME_LOW][0] = Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
                 }
-                delay += 600;
-                Display_Show_Char[DISPLAY_5][0] = Display_Show_Char[DISPLAY_5][1] = ((delay / 6000) % 10) + '0';
-                Display_Show_Char[DISPLAY_6][0] = Display_Show_Char[DISPLAY_6][1] = ((delay / 600) % 10) + '0';
             }
         }
-    
+        if(timer != 0xFF)
+        {
+            if(NUMBER_OF_ZONE > timer)
+            {
+                Display_Show_Point[timer][1] = RESET;
+            }
+            else
+            {
+                Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
+            }
+            delay += 600;
+            Display_Show_Char[DISPLAY_TIME_HIGH][0] = Display_Show_Char[DISPLAY_TIME_HIGH][1] = ((delay / 6000) % 10);
+            Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = ((delay / 600) % 10);
+        }
+    }
+
     if(Alarm_Repeat_Counter)
     {
-        Display_Show_Char[DISPLAY_5][0] = '0';
-        Display_Show_Char[DISPLAY_6][0] = '0';
-        Display_Show_Char[DISPLAY_5][1] = ' ';
-        Display_Show_Char[DISPLAY_6][1] = ' ';
+        Display_Show_Char[DISPLAY_TIME_HIGH][0] = _0;
+        Display_Show_Char[DISPLAY_TIME_LOW][0] = _0;
+        Display_Show_Char[DISPLAY_TIME_HIGH][1] = _NULL;
+        Display_Show_Char[DISPLAY_TIME_LOW][1] = _NULL;
     }
     else if((Key_Value) && (System == SYSTEM_LOCK))
     {
         Start_Timer(DISPLAY_CLEAR_TIMER, KEY_LOCK_DISPLAY_TIMEOUT);
-        Display_Show_Char[DISPLAY_5][0] = Display_Show_Char[DISPLAY_5][1] = 'L';
-        Display_Show_Char[DISPLAY_6][0] = Display_Show_Char[DISPLAY_6][1] = 'o';
-        Display_Show_Point[DISPLAY_5][0] = Display_Show_Point[DISPLAY_5][1] = RESET;
-        Display_Show_Point[DISPLAY_6][0] = Display_Show_Point[DISPLAY_6][1] = RESET;
+        Display_Show_Char[DISPLAY_TIME_HIGH][0] = Display_Show_Char[DISPLAY_TIME_HIGH][1] = _L;
+        Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = _o;
+        Display_Show_Point[DISPLAY_TIME_HIGH][0] = Display_Show_Point[DISPLAY_TIME_HIGH][1] = RESET;
+        Display_Show_Point[DISPLAY_TIME_LOW][0] = Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
     }
     for(zone = 0; zone < NUMBER_OF_ZONE; zone++)
     {
         if(Zone_Errors[zone] & NO_CONNECTION_NTC)
         {
-            Display_Show_Char[DISPLAY_5][0] = Display_Show_Char[DISPLAY_5][1] = 'F';
-            Display_Show_Char[DISPLAY_6][0] = Display_Show_Char[DISPLAY_6][1] = '3';
-            Display_Show_Point[DISPLAY_5][0] = Display_Show_Point[DISPLAY_5][1] = RESET;
-            Display_Show_Point[DISPLAY_6][0] = Display_Show_Point[DISPLAY_6][1] = RESET;
+            Display_Show_Char[DISPLAY_TIME_HIGH][0] = Display_Show_Char[DISPLAY_TIME_HIGH][1] = _F;
+            Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = _3;
+            Display_Show_Point[DISPLAY_TIME_HIGH][0] = Display_Show_Point[DISPLAY_TIME_HIGH][1] = RESET;
+            Display_Show_Point[DISPLAY_TIME_LOW][0] = Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
         }
     }
-    Display_CharacterWrite(DISPLAY_DB1, Display_Show_Char[DISPLAY_5][Flag.Display_Flip]);
-    Display_DotPointWrite(DISPLAY_DB1, Display_Show_Point[DISPLAY_5][Flag.Display_Flip]);
-    Display_CharacterWrite(DISPLAY_DB2, Display_Show_Char[DISPLAY_6][Flag.Display_Flip]);
-    Display_DotPointWrite(DISPLAY_DB2, Display_Show_Point[DISPLAY_6][Flag.Display_Flip]);
+    Display_CharacterWrite(DISPLAY_TIME_HIGH, Display_Show_Char[DISPLAY_TIME_HIGH][Flag.Display_Flip]);
+    Display_DotPointWrite(DISPLAY_TIME_HIGH, Display_Show_Point[DISPLAY_TIME_HIGH][Flag.Display_Flip]);
+    Display_CharacterWrite(DISPLAY_TIME_LOW, Display_Show_Char[DISPLAY_TIME_LOW][Flag.Display_Flip]);
+    Display_DotPointWrite(DISPLAY_TIME_LOW, Display_Show_Point[DISPLAY_TIME_LOW][Flag.Display_Flip]);
 }
 /****************************************************************************/
 void Zone_Procces(Zone_t zone) // 6 zone ok
 {
     uint8_t char1, char2;
-    char1 = ' ';
-    char2 = ' ';
+    char1 = _NULL;
+    char2 = _NULL;
     if(System == SYSTEM_OFF)
     {
         Zone_Step[zone] = STEP_0;
@@ -366,40 +366,40 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
         Zone_NoPan_Flag[zone] = RESET;
         if(Zone_Errors[zone] == OVERHEAT)
         {
-            char1 = char2 = 'H';
+            char1 = char2 = _H;
             Start_Timer(SYSTEM_OFF_TIMER, SYSTEM_OFF_TIMEOUT);
         }
     }
     else if(Zone_Errors[zone] & (~OVERHEAT))
     {
         Zone_Step[zone] = STEP_0;
-        char1 = 'E';
+        char1 = _E;
         switch(Zone_Errors[zone] & (~OVERHEAT))
         {
             case NO_CONNECTION_ZONE:
-                char1 = 'F';
-                char2 = '1';
+                char1 = _F;
+                char2 = _1;
                 break;
             case IGBT_OVERHEAT:
-                char2 = '2';
+                char2 = _2;
                 break;
             case NO_CONNECTION_NTC:
-                char2 = 'E';
+                char2 = _E;
                 break;
             case EX_OVERHEAT:
-                char2 = '1';
+                char2 = _1;
                 break;
             case HIGH_VOLTAGE:
-                char2 = '3';
+                char2 = _3;
                 break;
             case LOW_VOLTAGE:
-                char2 = '4';
+                char2 = _4;
                 break;
             case OVERHEAT:
                 break;
             case F2_ERROR:
-                char1 = 'F';
-                char2 = '2';
+                char1 = _F;
+                char2 = _2;
                 break;
             default:
                 break;
@@ -416,13 +416,13 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
             }
             if(Zone_Step[zone] == STEP_B)
             {
-                char1 = 'P';
+                char1 = _P;
             }
             else
             {
-                char1 = Zone_Step[zone] + '0';
+                char1 = Zone_Step[zone] + _0;
             }
-            char2 = ' ';
+            char2 = _NULL;
         }
         else if(Zone_Step[zone] > STEP_0)
         {
@@ -440,23 +440,23 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
             {
                 if(Zone_Errors[zone] == OVERHEAT)
                 {
-                    char1 = 'H';
+                    char1 = _H;
                 }
                 else
                 {
-                    char1 = 'U';
+                    char1 = _U;
                 }
-                char2 = '_';
+                char2 = __;
             }
             else
             {
                 if(Zone_Step[zone] == STEP_B)
                 {
-                    char1 = char2 = 'P';
+                    char1 = char2 = _P;
                 }
                 else
                 {
-                    char1 = char2 = Zone_Step[zone] + '0';
+                    char1 = char2 = Zone_Step[zone];
                 }
                 if(Is_Timer_Active(ZONE1_PAN_TIMER + zone) == RESET)
                 {
@@ -470,22 +470,22 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
             Zone_NoPan_Flag[zone] = RESET;
             if(Zone_Errors[zone] == OVERHEAT)
             {
-                char1 = 'H';
-                char2 = '-';
+                char1 = _H;
+                char2 = _MINUS;
             }
             else
             {
 #ifdef PAN_DEDECT_ACTIVE
                 if(Zone_Dedect_State[zone] == 1)
                 {
-                    char1 = '0';
-                    char2 = '0';
+                    char1 = _0;
+                    char2 = _0;
                 }
                 else
 #endif
                 {
-                    char1 = '-';
-                    char2 = '-';
+                    char1 = _MINUS;
+                    char2 = _MINUS;
                 }
             }
         }
@@ -502,7 +502,7 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
     {
         if(zone == ZONE1)
         {
-            char1 = char2 = 'n';
+            char1 = char2 = _BRIDGE;
             Zone_Step[ZONE1] = Zone_Step[ZONE2];
             Zone_Set_Step[ZONE1] = Zone_Set_Step[ZONE2];
         }
@@ -517,7 +517,7 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
     {
         if(zone == ZONE3)
         {
-            char1 = char2 = 'n';
+            char1 = char2 = _BRIDGE;
             Zone_Step[ZONE3] = Zone_Step[ZONE4];
             Zone_Set_Step[ZONE3] = Zone_Set_Step[ZONE4];
         }
@@ -532,7 +532,7 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
     {
         if(zone == ZONE5)
         {
-            char1 = char2 = 'n';
+            char1 = char2 = _BRIDGE;
             Zone_Step[ZONE5] = Zone_Step[ZONE6];
             Zone_Set_Step[ZONE5] = Zone_Set_Step[ZONE6];
         }
@@ -545,8 +545,11 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
 
     Display_Show_Char[zone][0] = char1;
     Display_Show_Char[zone][1] = char2;
-    Display_CharacterWrite(DISPLAY_ZONE(zone), Display_Show_Char[zone][Flag.Display_Flip]);
-    Display_DotPointWrite(DISPLAY_ZONE(zone), Display_Show_Point[zone][Flag.Display_Flip]);
+    Display_CharacterWrite(zone, Display_Show_Char[zone][Flag.Display_Flip]);
+    Display_DotPointWrite(zone, Display_Show_Point[zone][Flag.Display_Flip]);
+    Display_BarWrite(zone, Zone_Step[zone]);
+    Display_IconWrite(zone, TIMER_ICON, RESET);
+    Display_ContrastWrite(zone,1);
 #ifdef CN4_LED_PWM
     if((Zone_Step[zone]) || (Select_Zone == zone))
     {
@@ -860,14 +863,14 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             }
             break;
         case MULTI_KEY_PRESS_TIMER:
-            Display_Show_Char[DISPLAY_5][0] = 'E';
-            Display_Show_Point[DISPLAY_5][0] = RESET;
-            Display_Show_Char[DISPLAY_6][0] = 'R';
-            Display_Show_Point[DISPLAY_6][0] = RESET;
-            Display_Show_Char[DISPLAY_5][1] = '0';
-            Display_Show_Point[DISPLAY_5][1] = RESET;
-            Display_Show_Char[DISPLAY_6][1] = '3';
-            Display_Show_Point[DISPLAY_6][1] = RESET;
+            Display_Show_Char[DISPLAY_TIME_HIGH][0] = _E;
+            Display_Show_Point[DISPLAY_TIME_HIGH][0] = RESET;
+            Display_Show_Char[DISPLAY_TIME_LOW][0] = _R;
+            Display_Show_Point[DISPLAY_TIME_LOW][0] = RESET;
+            Display_Show_Char[DISPLAY_TIME_HIGH][1] = _0;
+            Display_Show_Point[DISPLAY_TIME_HIGH][1] = RESET;
+            Display_Show_Char[DISPLAY_TIME_LOW][1] = _3;
+            Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
             for(zone = 0; zone < NUMBER_OF_ZONE; zone++)
             {
                 Zone_Step[zone] = STEP_0;
@@ -883,7 +886,7 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
                 Flag.Display_Flip = RESET;
                 Start_Timer(MENU_TIMEOUT_TIMER, MENU_TIMEOUT);
                 Start_Timer(DISPLAY_FLIP_TIMER, DISPLAY_FLIP_TIMEOUT);
-                if(Key_Value == KEY_S1)
+                if(Key_Value == KEY_SA1)
                 {
                     Start_Timer(FAST_KEY_TIMER, FAST_KEY_TIMEOUT);
                     if(Timer_Set_Value >= 10)
@@ -896,7 +899,7 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
                         Timer_Set_Value = 0;
                     }
                 }
-                else if(Key_Value == KEY_S6)
+                else if(Key_Value == KEY_SA6)
                 {
                     Start_Timer(FAST_KEY_TIMER, FAST_KEY_TIMEOUT);
                     if(Timer_Set_Value <= 89)
@@ -910,7 +913,7 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
                     }
                 }
             }
-            else if(((KEY_S1 | KEY_S6) == Key_Value) || (Version_Show_State))
+            else if(((KEY_SA1 | KEY_SA6) == Key_Value) || (Version_Show_State))
             {
                 Start_Timer(FAST_KEY_TIMER, VERSION_SHOW_TIMEOUT);
                 Start_Timer(DISPLAY_CLEAR_TIMER, VERSION_SHOW_TIMEOUT);
@@ -920,30 +923,30 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
                     case 0:
                     case 1:
                         Buzzer_Beep(KEY_BEEP_MS);
-                        Display_Show_Char[DISPLAY_5][0] = Display_Show_Char[DISPLAY_5][1] = 'H';
-                        Display_Show_Point[DISPLAY_5][0] = Display_Show_Point[DISPLAY_5][1] = RESET;
-                        Display_Show_Char[DISPLAY_6][0] = Display_Show_Char[DISPLAY_6][1] = 'R';
-                        Display_Show_Point[DISPLAY_6][0] = Display_Show_Point[DISPLAY_6][1] = RESET;
+                        Display_Show_Char[DISPLAY_TIME_HIGH][0] = Display_Show_Char[DISPLAY_TIME_HIGH][1] = _H;
+                        Display_Show_Point[DISPLAY_TIME_HIGH][0] = Display_Show_Point[DISPLAY_TIME_HIGH][1] = RESET;
+                        Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = _R;
+                        Display_Show_Point[DISPLAY_TIME_LOW][0] = Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
                         break;
                     case 2:
-                        Display_Show_Char[DISPLAY_5][0] = Display_Show_Char[DISPLAY_5][1] = (HARDWARE_VERSION / 10) + '0';
-                        Display_Show_Point[DISPLAY_5][0] = Display_Show_Point[DISPLAY_5][1] = SET;
-                        Display_Show_Char[DISPLAY_6][0] = Display_Show_Char[DISPLAY_6][1] = (HARDWARE_VERSION % 10) + '0';
-                        Display_Show_Point[DISPLAY_6][0] = Display_Show_Point[DISPLAY_6][1] = RESET;
+                        Display_Show_Char[DISPLAY_TIME_HIGH][0] = Display_Show_Char[DISPLAY_TIME_HIGH][1] = (HARDWARE_VERSION / 10);
+                        Display_Show_Point[DISPLAY_TIME_HIGH][0] = Display_Show_Point[DISPLAY_TIME_HIGH][1] = SET;
+                        Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = (HARDWARE_VERSION % 10);
+                        Display_Show_Point[DISPLAY_TIME_LOW][0] = Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
                         break;
                     case 3:
                         Buzzer_Beep(KEY_BEEP_MS);
-                        Display_Show_Char[DISPLAY_5][0] = Display_Show_Char[DISPLAY_5][1] = 'S';
-                        Display_Show_Point[DISPLAY_5][0] = Display_Show_Point[DISPLAY_5][1] = RESET;
-                        Display_Show_Char[DISPLAY_6][0] = Display_Show_Char[DISPLAY_6][1] = 'R';
-                        Display_Show_Point[DISPLAY_6][0] = Display_Show_Point[DISPLAY_6][1] = RESET;
+                        Display_Show_Char[DISPLAY_TIME_HIGH][0] = Display_Show_Char[DISPLAY_TIME_HIGH][1] = _5;
+                        Display_Show_Point[DISPLAY_TIME_HIGH][0] = Display_Show_Point[DISPLAY_TIME_HIGH][1] = RESET;
+                        Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = _R;
+                        Display_Show_Point[DISPLAY_TIME_LOW][0] = Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
                         break;
                     default:
                         Version_Show_State = 0;
-                        Display_Show_Char[DISPLAY_5][0] = Display_Show_Char[DISPLAY_5][1] = (SOFTWARE_VERSION / 10) + '0';
-                        Display_Show_Point[DISPLAY_5][0] = Display_Show_Point[DISPLAY_5][1] = SET;
-                        Display_Show_Char[DISPLAY_6][0] = Display_Show_Char[DISPLAY_6][1] = (SOFTWARE_VERSION % 10) + '0';
-                        Display_Show_Point[DISPLAY_6][0] = Display_Show_Point[DISPLAY_6][1] = RESET;
+                        Display_Show_Char[DISPLAY_TIME_HIGH][0] = Display_Show_Char[DISPLAY_TIME_HIGH][1] = (SOFTWARE_VERSION / 10);
+                        Display_Show_Point[DISPLAY_TIME_HIGH][0] = Display_Show_Point[DISPLAY_TIME_HIGH][1] = SET;
+                        Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = (SOFTWARE_VERSION % 10);
+                        Display_Show_Point[DISPLAY_TIME_LOW][0] = Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
                         Stop_Timer(FAST_KEY_TIMER);
                         break;
                 }
@@ -1140,7 +1143,7 @@ void Key_Procces(void)
     {
         GET_KEY_BITMAP();
         disableinterrupt();
-        Key_Value = (uint32_t)((uint32_t)DATA_BUF[0] && 0xFF);
+        Key_Value = (uint32_t)((uint32_t)DATA_BUF[0] & 0xFF);
         Key_Value |= (uint32_t)((uint32_t)DATA_BUF[1] << 8);
         Key_Value |= (uint32_t)((uint32_t)DATA_BUF[2] << 16);
         Key_Value |= (uint32_t)((uint32_t)DATA_BUF[3] << 24);
@@ -1186,138 +1189,130 @@ void Key_Procces(void)
                     Buzzer_Beep(KEY_BEEP_MS);
                     System_Shutdown();
                     break;
-                case KEY_BOOST:
-                    Slider_Value = STEP_B;
-                    if(Select_Zone != ZONE_NONE)
-                    {
-                        Start_Timer(ZONE1_BOOST_TIMER + Select_Zone, BOOST_TIMEOUT);
-                        Buzzer_Beep(KEY_BEEP_MS);
-                    }
-                    break;
 #ifdef BRIDGE_AB_ACTIVE
-                case KEY_ZONE1|KEY_ZONE2:
-                    Buzzer_Beep(KEY_BEEP_MS);
-                    if(Select_Zone == ZONE2)
-                    {
-                        Select_Zone = ZONE_NONE;
-                        Flag.Select_Timer_Display = RESET;
-                        BridgeFlag.AB = RESET;
-                        Zone_Step[ZONE1] = STEP_0;
-                    }
-                    else
-                    {
-                        BridgeFlag.AB = SET;
-                        Select_Zone = ZONE2;
-                        Slider_Value = Zone_Step[ZONE2];
-                        Zone_NoPan_Flag[ZONE2] = RESET;
-                        Start_Timer(ZONE2_PAN_TIMER, PAN_TIMEOUT);
-                    }
-                    break;
+                    // case KEY_ZONE1|KEY_ZONE2:
+                    //     Buzzer_Beep(KEY_BEEP_MS);
+                    //     if(Select_Zone == ZONE2)
+                    //     {
+                    //         Select_Zone = ZONE_NONE;
+                    //         Flag.Select_Timer_Display = RESET;
+                    //         BridgeFlag.AB = RESET;
+                    //         Zone_Step[ZONE1] = STEP_0;
+                    //     }
+                    //     else
+                    //     {
+                    //         BridgeFlag.AB = SET;
+                    //         Select_Zone = ZONE2;
+                    //         Slider_Value = Zone_Step[ZONE2];
+                    //         Zone_NoPan_Flag[ZONE2] = RESET;
+                    //         Start_Timer(ZONE2_PAN_TIMER, PAN_TIMEOUT);
+                    //     }
+                    //     break;
 #endif
 #ifdef BRIDGE_CD_ACTIVE
-                case KEY_ZONE3|KEY_ZONE4:
-                    Buzzer_Beep(KEY_BEEP_MS);
-                    if(Select_Zone == ZONE4)
-                    {
-                        Select_Zone = ZONE_NONE;
-                        Flag.Select_Timer_Display = RESET;
-                        BridgeFlag.CD = RESET;
-                        Zone_Step[ZONE3] = STEP_0;
-                    }
-                    else
-                    {
-                        BridgeFlag.CD = SET;
-                        Select_Zone = ZONE4;
-                        Slider_Value = Zone_Step[ZONE4];
-                        Zone_NoPan_Flag[ZONE4] = RESET;
-                        Start_Timer(ZONE4_PAN_TIMER, PAN_TIMEOUT);
-                    }
-                    break;
+                    // case KEY_ZONE3|KEY_ZONE4:
+                    //     Buzzer_Beep(KEY_BEEP_MS);
+                    //     if(Select_Zone == ZONE4)
+                    //     {
+                    //         Select_Zone = ZONE_NONE;
+                    //         Flag.Select_Timer_Display = RESET;
+                    //         BridgeFlag.CD = RESET;
+                    //         Zone_Step[ZONE3] = STEP_0;
+                    //     }
+                    //     else
+                    //     {
+                    //         BridgeFlag.CD = SET;
+                    //         Select_Zone = ZONE4;
+                    //         Slider_Value = Zone_Step[ZONE4];
+                    //         Zone_NoPan_Flag[ZONE4] = RESET;
+                    //         Start_Timer(ZONE4_PAN_TIMER, PAN_TIMEOUT);
+                    //     }
+                    //     break;
 #endif
-                case KEY_ZONE1:
-#ifdef BRIDGE_AB_ACTIVE
-                    if(BridgeFlag.AB == RESET)
-#endif
-                    {
-                        Buzzer_Beep(KEY_BEEP_MS);
-                        if(Select_Zone == ZONE1)
-                        {
-                            Select_Zone = ZONE_NONE;
-                            Flag.Select_Timer_Display = RESET;
-                        }
-                        else
-                        {
-                            Select_Zone = ZONE1;
-                            Slider_Value = Zone_Step[ZONE1];
-                            Zone_NoPan_Flag[ZONE1] = RESET;
-                            Start_Timer(ZONE1_PAN_TIMER, PAN_TIMEOUT);
-                        }
-                    }
-                    break;
-                case KEY_ZONE2:
-                    Buzzer_Beep(KEY_BEEP_MS);
-#ifdef BRIDGE_AB_ACTIVE
-                    if(BridgeFlag.AB == SET && Select_Zone == ZONE_NONE)
-                    {
-                        BridgeFlag.AB = RESET;
-                        Zone_Step[ZONE1] = STEP_0;
-                    }
-#endif
-                    if(Select_Zone == ZONE2)
-                    {
-                        Select_Zone = ZONE_NONE;
-                        Flag.Select_Timer_Display = RESET;
-                    }
-                    else
-                    {
-                        Select_Zone = ZONE2;
-                        Slider_Value = Zone_Step[ZONE2];
-                        Zone_NoPan_Flag[ZONE2] = RESET;
-                        Start_Timer(ZONE2_PAN_TIMER, PAN_TIMEOUT);
-                    }
-                    break;
-                case KEY_ZONE3:
-#ifdef BRIDGE_CD_ACTIVE
-                    if(BridgeFlag.CD == RESET)
-#endif
-                    {
-                        Buzzer_Beep(KEY_BEEP_MS);
-                        if(Select_Zone == ZONE3)
-                        {
-                            Select_Zone = ZONE_NONE;
-                            Flag.Select_Timer_Display = RESET;
-                        }
-                        else
-                        {
-                            Select_Zone = ZONE3;
-                            Slider_Value = Zone_Step[ZONE3];
-                            Zone_NoPan_Flag[ZONE3] = RESET;
-                            Start_Timer(ZONE3_PAN_TIMER, PAN_TIMEOUT);
-                        }
-                    }
-                    break;
-                case KEY_ZONE4:
-                    Buzzer_Beep(KEY_BEEP_MS);
-#ifdef BRIDGE_CD_ACTIVE
-                    if(BridgeFlag.CD == SET && Select_Zone == ZONE_NONE)
-                    {
-                        BridgeFlag.CD = RESET;
-                        Zone_Step[ZONE3] = STEP_0;
-                    }
-#endif
-                    if(Select_Zone == ZONE4)
-                    {
-                        Select_Zone = ZONE_NONE;
-                        Flag.Select_Timer_Display = RESET;
-                    }
-                    else
-                    {
-                        Select_Zone = ZONE4;
-                        Slider_Value = Zone_Step[ZONE4];
-                        Zone_NoPan_Flag[ZONE4] = RESET;
-                        Start_Timer(ZONE4_PAN_TIMER, PAN_TIMEOUT);
-                    }
-                    break;
+//               case KEY_ZONE1:
+// #ifdef BRIDGE_AB_ACTIVE
+//                     if(BridgeFlag.AB == RESET)
+// #endif
+//                     {
+//                         Buzzer_Beep(KEY_BEEP_MS);
+//                         if(Select_Zone == ZONE1)
+//                         {
+//                             Select_Zone = ZONE_NONE;
+//                             Flag.Select_Timer_Display = RESET;
+//                         }
+//                         else
+//                         {
+//                             Select_Zone = ZONE1;
+//                             Slider_Value = Zone_Step[ZONE1];
+//                             Zone_NoPan_Flag[ZONE1] = RESET;
+//                             Start_Timer(ZONE1_PAN_TIMER, PAN_TIMEOUT);
+//                         }
+//                     }
+//                     break;
+//                 case KEY_ZONE2:
+//                     Buzzer_Beep(KEY_BEEP_MS);
+// #ifdef BRIDGE_AB_ACTIVE
+//                     if(BridgeFlag.AB == SET && Select_Zone == ZONE_NONE)
+//                     {
+//                         BridgeFlag.AB = RESET;
+//                         Zone_Step[ZONE1] = STEP_0;
+//                     }
+// #endif
+//                     if(Select_Zone == ZONE2)
+//                     {
+//                         Select_Zone = ZONE_NONE;
+//                         Flag.Select_Timer_Display = RESET;
+//                     }
+//                     else
+//                     {
+//                         Select_Zone = ZONE2;
+//                         Slider_Value = Zone_Step[ZONE2];
+//                         Zone_NoPan_Flag[ZONE2] = RESET;
+//                         Start_Timer(ZONE2_PAN_TIMER, PAN_TIMEOUT);
+//                     }
+//                     break;
+//                 case KEY_ZONE3:
+// #ifdef BRIDGE_CD_ACTIVE
+//                     if(BridgeFlag.CD == RESET)
+// #endif
+//                     {
+//                         Buzzer_Beep(KEY_BEEP_MS);
+//                         if(Select_Zone == ZONE3)
+//                         {
+//                             Select_Zone = ZONE_NONE;
+//                             Flag.Select_Timer_Display = RESET;
+//                         }
+//                         else
+//                         {
+//                             Select_Zone = ZONE3;
+//                             Slider_Value = Zone_Step[ZONE3];
+//                             Zone_NoPan_Flag[ZONE3] = RESET;
+//                             Start_Timer(ZONE3_PAN_TIMER, PAN_TIMEOUT);
+//                         }
+//                     }
+//                     break;
+//                 case KEY_ZONE4:
+//                     Buzzer_Beep(KEY_BEEP_MS);
+// #ifdef BRIDGE_CD_ACTIVE
+//                     if(BridgeFlag.CD == SET && Select_Zone == ZONE_NONE)
+//                     {
+//                         BridgeFlag.CD = RESET;
+//                         Zone_Step[ZONE3] = STEP_0;
+//                     }
+// #endif
+//                     if(Select_Zone == ZONE4)
+//                     {
+//                         Select_Zone = ZONE_NONE;
+//                         Flag.Select_Timer_Display = RESET;
+//                     }
+//                     else
+//                     {
+//                         Select_Zone = ZONE4;
+//                         Slider_Value = Zone_Step[ZONE4];
+//                         Zone_NoPan_Flag[ZONE4] = RESET;
+//                         Start_Timer(ZONE4_PAN_TIMER, PAN_TIMEOUT);
+//                     }
+//                     break;
                 case KEY_DEC:
                     if(Timer_Set_Value)
                     {
@@ -1386,48 +1381,115 @@ void Key_Procces(void)
         {
             Stop_Timer(MULTI_KEY_PRESS_TIMER);
         }
-        if(Select_Zone != ZONE_NONE)
+        if(System == SYSTEM_ON)
         {
-            Start_Timer(DISPLAY_FLIP_TIMER, DISPLAY_FLIP_TIMEOUT); // for key sync.
-        }
-        Start_Timer(MENU_TIMEOUT_TIMER, MENU_TIMEOUT); // for key sync.
-        switch(Key_Value)
-        {
-            case KEY_S1:
-                Slider_Value = 0;
-                break;
-            case KEY_S1|KEY_S2:
-                Slider_Value = 0;
-                break;
-            case KEY_S2:
-                Slider_Value = 1;
-                break;
-            case KEY_S2|KEY_S3:
-                Slider_Value = 2;
-                break;
-            case KEY_S3:
-                Slider_Value = 3;
-                break;
-            case KEY_S3|KEY_S4:
-                Slider_Value = 4;
-                break;
-            case KEY_S4:
-                Slider_Value = 5;
-                break;
-            case KEY_S4|KEY_S5:
-                Slider_Value = 6;
-                break;
-            case KEY_S5:
-                Slider_Value = 7;
-                break;
-            case KEY_S5|KEY_S6:
-                Slider_Value = 8;
-                break;
-            case KEY_S6:
-                Slider_Value = 9;
-                break;
-            default:
-                break;
+            if(Select_Zone != ZONE_NONE)
+            {
+                Start_Timer(DISPLAY_FLIP_TIMER, DISPLAY_FLIP_TIMEOUT); // for key sync.
+            }
+            Start_Timer(MENU_TIMEOUT_TIMER, MENU_TIMEOUT); // for key sync.
+            Slider_Value = 0;
+            switch(Key_Value)
+            {
+                case KEY_SA1:
+                    Slider_Value = 0;
+                    break;
+                case KEY_SA1|KEY_SA2:
+                    Slider_Value = 0;
+                    break;
+                case KEY_SA2:
+                    Slider_Value = 1;
+                    break;
+                case KEY_SA2|KEY_SA3:
+                    Slider_Value = 2;
+                    break;
+                case KEY_SA3:
+                    Slider_Value = 3;
+                    break;
+                case KEY_SA3|KEY_SA4:
+                    Slider_Value = 4;
+                    break;
+                case KEY_SA4:
+                    Slider_Value = 5;
+                    break;
+                case KEY_SA4|KEY_SA5:
+                    Slider_Value = 6;
+                    break;
+                case KEY_SA5:
+                    Slider_Value = 7;
+                    break;
+                case KEY_SA5|KEY_SA6:
+                    Slider_Value = 8;
+                    break;
+                case KEY_SA6:
+                    Slider_Value = 9;
+                    break;
+                case KEY_SA6|KEY_SA7:
+                    Slider_Value = 9;
+                    break;
+                case KEY_SA7:
+                    Slider_Value = 10;
+                    Start_Timer(ZONE3_BOOST_TIMER, BOOST_TIMEOUT);
+                    break;
+                default:
+                    break;
+            }
+            if(Slider_Value)
+            {
+                Select_Zone = ZONE3;
+            }
+            else
+            {
+                switch(Key_Value)
+                {
+                    case KEY_SB1:
+                        Slider_Value = 0;
+                        break;
+                    case KEY_SB1|KEY_SB2:
+                        Slider_Value = 0;
+                        break;
+                    case KEY_SB2:
+                        Slider_Value = 1;
+                        break;
+                    case KEY_SB2|KEY_SB3:
+                        Slider_Value = 2;
+                        break;
+                    case KEY_SB3:
+                        Slider_Value = 3;
+                        break;
+                    case KEY_SB3|KEY_SB4:
+                        Slider_Value = 4;
+                        break;
+                    case KEY_SB4:
+                        Slider_Value = 5;
+                        break;
+                    case KEY_SB4|KEY_SB5:
+                        Slider_Value = 6;
+                        break;
+                    case KEY_SB5:
+                        Slider_Value = 7;
+                        break;
+                    case KEY_SB5|KEY_SB6:
+                        Slider_Value = 8;
+                        break;
+                    case KEY_SB6:
+                        Slider_Value = 9;
+                        break;
+                    case KEY_SB6|KEY_SB7:
+                        Slider_Value = 9;
+                        break;
+                    case KEY_SB7:
+                        Slider_Value = 10;
+                        Start_Timer(ZONE4_BOOST_TIMER, BOOST_TIMEOUT);
+                        break;
+                    default:
+                        break;
+                }
+                if(Slider_Value)
+                {
+                    Select_Zone = ZONE4;
+                }
+            }
         }
     }
 }
