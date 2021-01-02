@@ -446,7 +446,7 @@ void All_Display_CmdVal(void)
 /*************************************************************************/
 void Display_Time_Tick(void)
 {
-    volatile static uint8_t showtime, cmdtime, addto1ms=0;
+    volatile static uint8_t showtime, cmdtime, addto1ms = 0;
     //--------------------------------------
     if(showtime == addto1ms)
     {
@@ -511,10 +511,29 @@ void PowerOn_Display_Full(void)
 /*************************************************************************/
 void Display_DotPointWrite(Display_t sel, bool dot_point)
 {
-    Temp_videoRamOven[sel][1] &= ~dbit(seg_db);
-    if(dot_point)
+    if(sel == DISPLAY_TIME_LOW)
     {
-        Temp_videoRamOven[sel][1] |= dbit(seg_db);
+        Temp_videoRamOven[0][5] &= ~dbit(seg_db);
+        if(dot_point)
+        {
+            Temp_videoRamOven[0][5] |= dbit(seg_db);
+        }        
+    }
+    else if(sel == DISPLAY_TIME_HIGH)
+    {
+        Temp_videoRamOven[0][4] &= ~dbit(seg_db);
+        if(dot_point)
+        {
+            Temp_videoRamOven[0][4] |= dbit(seg_db);
+        } 
+    }
+    else
+    {
+        Temp_videoRamOven[sel][1] &= ~dbit(seg_db);
+        if(dot_point)
+        {
+            Temp_videoRamOven[sel][1] |= dbit(seg_db);
+        }
     }
 }
 /****************************************************************************/

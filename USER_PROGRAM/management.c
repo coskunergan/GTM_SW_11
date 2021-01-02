@@ -20,6 +20,7 @@ FlagStatus_t Zone_NoPan_Flag[NUMBER_OF_ZONE];
 //-------------------------------
 Character_t Display_Show_Char[NUMBEROFDISPLAY][2];
 FlagStatus_t Display_Show_Point[NUMBEROFDISPLAY][2];
+FlagStatus_t Display_Timer_Icon_Point[NUMBER_OF_ZONE][2];
 //-------------------------------
 const uint16_t Power_Table_Region[NUMBER_OF_REGION] = {POWER_TABLE_REGION};
 uint8_t Power_Table_Bridge[13] = {POWER_TABLE_BRIDGE};
@@ -260,15 +261,37 @@ void Time_Display_Procces(void) // 6 zone ok
         if(Timer_Set_Value)
         {
             Start_Timer(ZONE1_ALARM_TIMER + Select_Zone, _SEC((uint16_t)(Timer_Set_Value) * 60));
+            for(zone = 0; zone < (NUMBER_OF_ZONE + 1); zone++) // stop other all timer flip!
+            {
+                if(NUMBER_OF_ZONE > zone)
+                {
+                    if(Display_Timer_Icon_Point[zone][0] == SET)
+                    {
+                        Display_Timer_Icon_Point[zone][1] = SET;
+                    }
+                }
+                else if(Display_Show_Point[DISPLAY_TIME_LOW][0] == SET)
+                {
+                    Display_Show_Point[DISPLAY_TIME_LOW][1] = SET;
+                }
+            }
+            if(Select_Zone != ZONE_NONE)
+            {
+                Display_Timer_Icon_Point[Select_Zone][0] = SET;
+                Display_Timer_Icon_Point[Select_Zone][1] = RESET;
+            }
+            else
+            {
+                Display_Show_Point[DISPLAY_TIME_LOW][0] = SET;
+                Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
+            }
         }
         else
         {
             Stop_Timer(ZONE1_ALARM_TIMER + Select_Zone);
         }
-        Display_Show_Char[DISPLAY_TIME_HIGH][0] = ((Timer_Set_Value / 10) % 10);
-        Display_Show_Char[DISPLAY_TIME_HIGH][1] = _NULL;
-        Display_Show_Char[DISPLAY_TIME_LOW][0] = (Timer_Set_Value % 10);
-        Display_Show_Char[DISPLAY_TIME_LOW][1] = _NULL;
+        Display_Show_Char[DISPLAY_TIME_HIGH][0] = Display_Show_Char[DISPLAY_TIME_HIGH][1] = ((Timer_Set_Value / 10) % 10);
+        Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = (Timer_Set_Value % 10);
     }
     else
     {
@@ -281,7 +304,7 @@ void Time_Display_Procces(void) // 6 zone ok
                 temp = Get_Timer_Elapsed(ZONE1_ALARM_TIMER + zone);
                 if(NUMBER_OF_ZONE > zone)
                 {
-                    Display_Show_Point[zone][0] = Display_Show_Point[zone][1] = SET;
+                    Display_Timer_Icon_Point[zone][0] = Display_Timer_Icon_Point[zone][1] = SET;
                 }
                 else
                 {
@@ -298,7 +321,7 @@ void Time_Display_Procces(void) // 6 zone ok
             {
                 if(NUMBER_OF_ZONE > zone)
                 {
-                    Display_Show_Point[zone][0] = Display_Show_Point[zone][1] = RESET;
+                    Display_Timer_Icon_Point[zone][0] = Display_Timer_Icon_Point[zone][1] = RESET;
                 }
                 else
                 {
@@ -310,7 +333,7 @@ void Time_Display_Procces(void) // 6 zone ok
         {
             if(NUMBER_OF_ZONE > timer)
             {
-                Display_Show_Point[timer][1] = RESET;
+                Display_Timer_Icon_Point[timer][1] = RESET;
             }
             else
             {
@@ -408,6 +431,8 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
     }
     else if(System == SYSTEM_ON || System == SYSTEM_LOCK)
     {
+        Display_Show_Point[zone][0] = RESET;
+        Display_Show_Point[zone][1] = RESET;
         if(Select_Zone == zone)
         {
             if(Flag.Select_Timer_Display == RESET)
@@ -416,13 +441,13 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
             }
             if(Zone_Step[zone] == STEP_B)
             {
-                char1 = _P;
+                char1 = char2 = _P;
             }
             else
             {
-                char1 = Zone_Step[zone] + _0;
+                char1 = char2 = Zone_Step[zone];
             }
-            char2 = _NULL;
+            Display_Show_Point[zone][0] = SET;
         }
         else if(Zone_Step[zone] > STEP_0)
         {
@@ -548,8 +573,9 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
     Display_CharacterWrite(zone, Display_Show_Char[zone][Flag.Display_Flip]);
     Display_DotPointWrite(zone, Display_Show_Point[zone][Flag.Display_Flip]);
     Display_BarWrite(zone, Zone_Step[zone]);
-    Display_IconWrite(zone, TIMER_ICON, RESET);
-    Display_ContrastWrite(zone,1);
+    Display_IconWrite(zone, TIMER_ICON, Display_Timer_Icon_Point[zone][Flag.Display_Flip]);
+    Display_IconWrite(zone, BRIDGE_ICON, RESET);
+    Display_ContrastWrite(zone, 1);
 #ifdef CN4_LED_PWM
     if((Zone_Step[zone]) || (Select_Zone == zone))
     {
@@ -883,10 +909,8 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
         case FAST_KEY_TIMER:
             if((System == SYSTEM_ON) && (Flag.Select_Timer_Display == SET))
             {
-                Flag.Display_Flip = RESET;
                 Start_Timer(MENU_TIMEOUT_TIMER, MENU_TIMEOUT);
-                Start_Timer(DISPLAY_FLIP_TIMER, DISPLAY_FLIP_TIMEOUT);
-                if(Key_Value == KEY_SA1)
+                if(Key_Value == KEY_DEC)
                 {
                     Start_Timer(FAST_KEY_TIMER, FAST_KEY_TIMEOUT);
                     if(Timer_Set_Value >= 10)
@@ -894,12 +918,13 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
                         Buzzer_Beep(KEY_BEEP_MS);
                         Timer_Set_Value -= 10;
                     }
-                    else
+                    else if(Timer_Set_Value != 0)
                     {
+                        Buzzer_Beep(KEY_BEEP_MS);
                         Timer_Set_Value = 0;
                     }
                 }
-                else if(Key_Value == KEY_SA6)
+                else if(Key_Value == KEY_INC)
                 {
                     Start_Timer(FAST_KEY_TIMER, FAST_KEY_TIMEOUT);
                     if(Timer_Set_Value <= 89)
@@ -907,13 +932,14 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
                         Buzzer_Beep(KEY_BEEP_MS);
                         Timer_Set_Value += 10;
                     }
-                    else
+                    else if(Timer_Set_Value != 99)
                     {
+                        Buzzer_Beep(KEY_BEEP_MS);
                         Timer_Set_Value = 99;
                     }
                 }
             }
-            else if(((KEY_SA1 | KEY_SA6) == Key_Value) || (Version_Show_State))
+            else if(((KEY_DEC | KEY_INC) == Key_Value) || (Version_Show_State))
             {
                 Start_Timer(FAST_KEY_TIMER, VERSION_SHOW_TIMEOUT);
                 Start_Timer(DISPLAY_CLEAR_TIMER, VERSION_SHOW_TIMEOUT);
@@ -1159,6 +1185,7 @@ void Key_Procces(void)
         }
         Stop_Timer(KEY_LONG_PRESS_TIMER);
         Stop_Timer(MULTI_KEY_PRESS_TIMER);
+        Stop_Timer(FAST_KEY_TIMER);
     }
     else if(Flag.First_Pressed == RESET) // tounch keys
     {
@@ -1167,10 +1194,7 @@ void Key_Procces(void)
         Start_Timer(SYSTEM_OFF_TIMER, SYSTEM_OFF_TIMEOUT);
         Start_Timer(SYSTEM_SAFETY_TIMER, SYSTEM_SAFETY_TIMEOUT);// 90min
         Safety_Off_Count = 0;
-        Flag.Display_Flip = RESET;
         Start_Timer(MENU_TIMEOUT_TIMER, MENU_TIMEOUT); // for key sync.
-        Start_Timer(DISPLAY_FLIP_TIMER, DISPLAY_FLIP_TIMEOUT); // for key sync.
-
         Start_Timer(FAST_KEY_TIMER, FAST_KEY_TIMEOUT); // for timer
 
         if(System == SYSTEM_LOCK)
@@ -1314,15 +1338,10 @@ void Key_Procces(void)
 //                     }
 //                     break;
                 case KEY_DEC:
+                    Buzzer_Beep(KEY_BEEP_MS);
                     if(Timer_Set_Value)
                     {
                         Timer_Set_Value--;
-                    }
-                case KEY_INC:
-                    Buzzer_Beep(KEY_BEEP_MS);
-                    if(Timer_Set_Value < 99)
-                    {
-                        Timer_Set_Value++;
                     }
                     if(Alarm_Repeat_Counter)
                     {
@@ -1330,6 +1349,8 @@ void Key_Procces(void)
                     }
                     else if(Flag.Select_Timer_Display == RESET)
                     {
+                        Flag.Display_Flip = RESET;
+                        Start_Timer(DISPLAY_FLIP_TIMER, DISPLAY_FLIP_TIMEOUT); // for key sync.
                         if(Select_Zone != ZONE_NONE)
                         {
                             if(Zone_Step[Select_Zone] > STEP_0)
@@ -1343,9 +1364,33 @@ void Key_Procces(void)
                         }
                         Timer_Set_Value = DEFAULT_TIME_VALUE;
                     }
-                    else
+                    break;
+                case KEY_INC:
+                    Buzzer_Beep(KEY_BEEP_MS);
+                    if(Timer_Set_Value < 99)
                     {
-                        Select_Zone = ZONE_NONE;
+                        Timer_Set_Value++;
+                    }
+                    if(Alarm_Repeat_Counter)
+                    {
+                        Alarm_Repeat_Counter = 0;
+                    }
+                    else if(Flag.Select_Timer_Display == RESET)
+                    {
+                        Flag.Display_Flip = RESET;
+                        Start_Timer(DISPLAY_FLIP_TIMER, DISPLAY_FLIP_TIMEOUT); // for key sync.
+                        if(Select_Zone != ZONE_NONE)
+                        {
+                            if(Zone_Step[Select_Zone] > STEP_0)
+                            {
+                                Flag.Select_Timer_Display = SET;
+                            }
+                        }
+                        else
+                        {
+                            Flag.Select_Timer_Display = SET;
+                        }
+                        Timer_Set_Value = DEFAULT_TIME_VALUE;
                     }
                     break;
                 default:
@@ -1383,10 +1428,6 @@ void Key_Procces(void)
         }
         if(System == SYSTEM_ON)
         {
-            if(Select_Zone != ZONE_NONE)
-            {
-                Start_Timer(DISPLAY_FLIP_TIMER, DISPLAY_FLIP_TIMEOUT); // for key sync.
-            }
             Start_Timer(MENU_TIMEOUT_TIMER, MENU_TIMEOUT); // for key sync.
             Slider_Value = 0;
             switch(Key_Value)
@@ -1436,7 +1477,10 @@ void Key_Procces(void)
             }
             if(Slider_Value)
             {
+                Flag.Select_Timer_Display = RESET;
                 Select_Zone = ZONE3;
+                Zone_NoPan_Flag[ZONE3] = RESET;
+                Start_Timer(ZONE3_PAN_TIMER, PAN_TIMEOUT);
             }
             else
             {
@@ -1487,7 +1531,10 @@ void Key_Procces(void)
                 }
                 if(Slider_Value)
                 {
+                    Flag.Select_Timer_Display = RESET;
                     Select_Zone = ZONE4;
+                    Zone_NoPan_Flag[ZONE4] = RESET;
+                    Start_Timer(ZONE4_PAN_TIMER, PAN_TIMEOUT);
                 }
             }
         }
