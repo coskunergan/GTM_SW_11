@@ -18,7 +18,7 @@ Zone_Step_t Zone_Step[NUMBER_OF_ZONE];
 Zone_Error_t Zone_Errors[NUMBER_OF_ZONE];
 FlagStatus_t Zone_NoPan_Flag[NUMBER_OF_ZONE];
 //-------------------------------
-uint8_t Display_Show_Char[NUMBEROFDISPLAY][2];
+Character_t Display_Show_Char[NUMBEROFDISPLAY][2];
 FlagStatus_t Display_Show_Point[NUMBEROFDISPLAY][2];
 //-------------------------------
 const uint16_t Power_Table_Region[NUMBER_OF_REGION] = {POWER_TABLE_REGION};
@@ -355,7 +355,7 @@ void Time_Display_Procces(void) // 6 zone ok
 /****************************************************************************/
 void Zone_Procces(Zone_t zone) // 6 zone ok
 {
-    uint8_t char1, char2;
+    Character_t char1, char2;
     char1 = _NULL;
     char2 = _NULL;
     if(System == SYSTEM_OFF)
