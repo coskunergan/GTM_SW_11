@@ -52,6 +52,7 @@ uint8_t Bridge_Activate_State[NUMBER_OF_BRIDGE];
 uint8_t Zone_Dedect_State[NUMBER_OF_ZONE];
 //-------------------------------
 uint8_t Safety_Off_Count;
+uint8_t Opening_Concerto[NUMBER_OF_ZONE];
 /****************************************************************************/
 /****************************************************************************/
 /****************************************************************************/
@@ -81,11 +82,15 @@ void System_Initalize(void) // 6 zone ok
 #endif
     Start_Timer(SYSTEM_SAFETY_TIMER, SYSTEM_SAFETY_TIMEOUT);
     Relay_Zero();
+    BACKLIGHT_LEDS_OFF();
+    POWER_ICON_ON();
+    CONTROL_LEDS_OFF();
+    System_Shutdown();
 }
 /****************************************************************************/
 void System_Shutdown(void) // 6 zone ok
 {
-    uint8_t i;
+    uint8_t zone;
     System = SYSTEM_OFF;
     Flag.Select_Timer_Display = RESET;
     BridgeFlag.AB = RESET;
@@ -93,11 +98,16 @@ void System_Shutdown(void) // 6 zone ok
     BridgeFlag.EF = RESET;
     Select_Zone = ZONE_NONE;
     Stop_Timer(FREE_ALARM_TIMER);
-    for(i = 0; i < NUMBER_OF_ZONE; i++)
+    for(zone = 0; zone < NUMBER_OF_ZONE; zone++)
     {
-        Stop_Timer(ZONE1_ALARM_TIMER + i);
+        Stop_Timer(ZONE1_ALARM_TIMER + zone);
+        if(Opening_Concerto[zone] != 10)
+        {
+            Opening_Concerto[zone] = Zone_Step[zone] + 1;
+        }
     }
     Stop_Timer(DISPLAY_CLEAR_TIMER);
+    BACKLIGHT_LEDS_OFF();    
 }
 /****************************************************************************/
 void System_Start(void) // 6 zone ok
@@ -124,6 +134,7 @@ void System_Start(void) // 6 zone ok
         Bridge_Activate_State[zone] = 0;
     }
     Start_Timer(BRIDGE_ACTIVATE_TIMER, _SEC(10));
+    BACKLIGHT_LEDS_ON();
 }
 /****************************************************************************/
 void Decrease_High_Step_Zone(void)
@@ -435,6 +446,7 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
         Display_Show_Point[zone][1] = RESET;
         if(Select_Zone == zone)
         {
+            Display_ContrastWrite(zone, 10);
             if(Flag.Select_Timer_Display == RESET)
             {
                 Zone_Step[zone] = Slider_Value;
@@ -451,6 +463,7 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
         }
         else if(Zone_Step[zone] > STEP_0)
         {
+            Display_ContrastWrite(zone, 10);
             Start_Timer(SYSTEM_OFF_TIMER, SYSTEM_OFF_TIMEOUT);
             //------------------
             if(Zone_Step[zone] >= STEP_9)
@@ -491,12 +504,13 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
         }
         else
         {
+            Display_ContrastWrite(zone, 1);
             Stop_Timer(ZONE1_PAN_TIMER + zone);
             Zone_NoPan_Flag[zone] = RESET;
             if(Zone_Errors[zone] == OVERHEAT)
             {
                 char1 = _H;
-                char2 = _MINUS;
+                char2 = _NULL;
             }
             else
             {
@@ -506,12 +520,7 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
                     char1 = _0;
                     char2 = _0;
                 }
-                else
 #endif
-                {
-                    char1 = _MINUS;
-                    char2 = _MINUS;
-                }
             }
         }
     }
@@ -572,10 +581,57 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
     Display_Show_Char[zone][1] = char2;
     Display_CharacterWrite(zone, Display_Show_Char[zone][Flag.Display_Flip]);
     Display_DotPointWrite(zone, Display_Show_Point[zone][Flag.Display_Flip]);
-    Display_BarWrite(zone, Zone_Step[zone]);
+    if(System == SYSTEM_OFF)
+    {
+        if(Opening_Concerto[zone] > 0)
+        {
+            Display_BarWrite(zone, --Opening_Concerto[zone]);
+            if(Opening_Concerto[zone] < 9)
+            {
+                Display_IconWrite(zone, WARM_MAX_ICON, RESET);
+            }
+            if(Opening_Concerto[zone] < 6)
+            {
+                Display_IconWrite(zone, WARM_MID_ICON, RESET);
+            }
+            if(Opening_Concerto[zone] < 3)
+            {
+                Display_IconWrite(zone, WARM_MIN_ICON, RESET);
+            }
+        }
+    }
+    else
+    {
+        if(Zone_Step[zone] > 0 && Opening_Concerto[zone] != 11)
+        {
+            Opening_Concerto[zone] = 11;
+            Display_IconWrite(zone, WARM_MIN_ICON, SET);
+            Display_IconWrite(zone, WARM_MID_ICON, SET);
+            Display_IconWrite(zone, WARM_MAX_ICON, SET);
+        }
+        if(Opening_Concerto[zone] < 10)
+        {
+            Display_BarWrite(zone, ++Opening_Concerto[zone]);
+            switch(Opening_Concerto[zone])
+            {
+                case 3:
+                    Display_IconWrite(zone, WARM_MIN_ICON, SET);
+                    break;
+                case 6:
+                    Display_IconWrite(zone, WARM_MID_ICON, SET);
+                    break;
+                case 9:
+                    Display_IconWrite(zone, WARM_MAX_ICON, SET);
+                    break;
+            }
+        }
+        if(Opening_Concerto[zone] == 11)
+        {
+            Display_BarWrite(zone, Zone_Step[zone]);
+        }
+    }
     Display_IconWrite(zone, TIMER_ICON, Display_Timer_Icon_Point[zone][Flag.Display_Flip]);
-    Display_IconWrite(zone, BRIDGE_ICON, RESET);
-    Display_ContrastWrite(zone, 1);
+    Display_IconWrite(zone, BRIDGE_ICON, RESET);    
 #ifdef CN4_LED_PWM
     if((Zone_Step[zone]) || (Select_Zone == zone))
     {

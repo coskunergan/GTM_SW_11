@@ -18,6 +18,7 @@
 
 void System_TickMs(void);
 void System_Initalize(void);
+void System_Shutdown(void);
 void Key_Procces(void);
 
 #endif 

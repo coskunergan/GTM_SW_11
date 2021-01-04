@@ -52,6 +52,16 @@
 #define Relay_Pull()    _pa5=1
 #define Relay_Zero()    _pa5=0
 
+#define BACKLIGHT_LEDS_OFF()    _pe0=0
+#define BACKLIGHT_LEDS_ON()    _pe0=1
+
+#define CONTROL_LEDS_OFF()    _pe1=0
+#define CONTROL_LEDS_ON()    _pe1=1
+
+#define POWER_ICON_OFF()    _pa4=1
+#define POWER_ICON_ON()    _pa4=0
+#define POWER_ICON_TOGGLE  _pa4=!_pa4
+
 #ifdef FAN_SWAP_ACTIVE
 #define FAN1_PIN      _pe6
 #define FAN2_PIN      _pa1

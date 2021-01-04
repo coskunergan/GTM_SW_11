@@ -111,9 +111,9 @@ void Fan_Procces(void)
     //-----------------------
     for(i = 0; i < FAN_COUNT; i++)
     {
-        if(Fan_Coff[i] > 40)
+        if(Fan_Coff[i] > 80)
         {
-            Fan_Coff[i] = 40;
+            Fan_Coff[i] = 80;
         }
         if(Fan_Coff[i] == 0)
         {
@@ -134,7 +134,7 @@ void Fan_Procces(void)
             Fan_Coff[i] -= 3;
             FanSpeed_Control(FAN_MID, i);
         }
-        else if((Fan_Coff[i] > 35) && (Fan_Coff[i] <= 40))
+        else if((Fan_Coff[i] > 35) && (Fan_Coff[i] <= 80))
         {
             Fan_Coff[i] -= 4;
             FanSpeed_Control(FAN_MAX, i);
