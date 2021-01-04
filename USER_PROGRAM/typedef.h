@@ -15,6 +15,7 @@ typedef union
         unsigned System_Locked 	: 1;
         unsigned Show_Version  	: 1;
         unsigned Inflow_Setable : 1;
+        unsigned System_Pause   : 1;        
     };
 } Global_Flag_t;
 

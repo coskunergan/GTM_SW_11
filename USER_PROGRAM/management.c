@@ -107,7 +107,7 @@ void System_Shutdown(void) // 6 zone ok
         }
     }
     Stop_Timer(DISPLAY_CLEAR_TIMER);
-    BACKLIGHT_LEDS_OFF();    
+    BACKLIGHT_LEDS_OFF();
 }
 /****************************************************************************/
 void System_Start(void) // 6 zone ok
@@ -116,6 +116,7 @@ void System_Start(void) // 6 zone ok
     Buzzer_Beep(START_BEEP_MS);
     Relay_Pull();
     Select_Zone = ZONE_NONE;
+    Flag.System_Pause = RESET;
     if(Flag.System_Locked == RESET)
     {
         System = SYSTEM_ON;
@@ -381,6 +382,13 @@ void Time_Display_Procces(void) // 6 zone ok
             Display_Show_Point[DISPLAY_TIME_LOW][0] = Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
         }
     }
+    if(Flag.System_Pause == SET)
+    {
+        Display_Show_Char[DISPLAY_TIME_HIGH][0] = _EQUAL;
+        Display_Show_Char[DISPLAY_TIME_LOW][0] = _EQUAL;
+        Display_Show_Char[DISPLAY_TIME_HIGH][1] = _EQUAL;
+        Display_Show_Char[DISPLAY_TIME_LOW][1] = _EQUAL;
+    }
     Display_CharacterWrite(DISPLAY_TIME_HIGH, Display_Show_Char[DISPLAY_TIME_HIGH][Flag.Display_Flip]);
     Display_DotPointWrite(DISPLAY_TIME_HIGH, Display_Show_Point[DISPLAY_TIME_HIGH][Flag.Display_Flip]);
     Display_CharacterWrite(DISPLAY_TIME_LOW, Display_Show_Char[DISPLAY_TIME_LOW][Flag.Display_Flip]);
@@ -392,6 +400,7 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
     Character_t char1, char2;
     char1 = _NULL;
     char2 = _NULL;
+
     if(System == SYSTEM_OFF)
     {
         Zone_Step[zone] = STEP_0;
@@ -439,6 +448,15 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
                 break;
         }
         Display_Show_Point[zone][0] = Display_Show_Point[zone][1] = RESET;
+    }
+    else if(Flag.System_Pause == SET)
+    {
+        Display_Show_Point[zone][0] = Display_Show_Point[zone][1] = RESET;
+        Stop_Timer(ZONE1_PAN_TIMER + zone);
+        Zone_NoPan_Flag[zone] = RESET;
+        char1 = char2 = _EQUAL;
+        Start_Timer(SYSTEM_OFF_TIMER, SYSTEM_OFF_TIMEOUT);
+        Display_ContrastWrite(zone, 1);
     }
     else if(System == SYSTEM_ON || System == SYSTEM_LOCK)
     {
@@ -631,7 +649,7 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
         }
     }
     Display_IconWrite(zone, TIMER_ICON, Display_Timer_Icon_Point[zone][Flag.Display_Flip]);
-    Display_IconWrite(zone, BRIDGE_ICON, RESET);    
+    Display_IconWrite(zone, BRIDGE_ICON, RESET);
 #ifdef CN4_LED_PWM
     if((Zone_Step[zone]) || (Select_Zone == zone))
     {
@@ -1263,194 +1281,111 @@ void Key_Procces(void)
         }
         else if(System == SYSTEM_ON)
         {
-            switch(Key_Value)
+            if(Flag.System_Pause == SET)
             {
-                case KEY_ON_OFF:
-                    Buzzer_Beep(KEY_BEEP_MS);
-                    System_Shutdown();
-                    break;
-#ifdef BRIDGE_AB_ACTIVE
-                    // case KEY_ZONE1|KEY_ZONE2:
-                    //     Buzzer_Beep(KEY_BEEP_MS);
-                    //     if(Select_Zone == ZONE2)
-                    //     {
-                    //         Select_Zone = ZONE_NONE;
-                    //         Flag.Select_Timer_Display = RESET;
-                    //         BridgeFlag.AB = RESET;
-                    //         Zone_Step[ZONE1] = STEP_0;
-                    //     }
-                    //     else
-                    //     {
-                    //         BridgeFlag.AB = SET;
-                    //         Select_Zone = ZONE2;
-                    //         Slider_Value = Zone_Step[ZONE2];
-                    //         Zone_NoPan_Flag[ZONE2] = RESET;
-                    //         Start_Timer(ZONE2_PAN_TIMER, PAN_TIMEOUT);
-                    //     }
-                    //     break;
-#endif
-#ifdef BRIDGE_CD_ACTIVE
-                    // case KEY_ZONE3|KEY_ZONE4:
-                    //     Buzzer_Beep(KEY_BEEP_MS);
-                    //     if(Select_Zone == ZONE4)
-                    //     {
-                    //         Select_Zone = ZONE_NONE;
-                    //         Flag.Select_Timer_Display = RESET;
-                    //         BridgeFlag.CD = RESET;
-                    //         Zone_Step[ZONE3] = STEP_0;
-                    //     }
-                    //     else
-                    //     {
-                    //         BridgeFlag.CD = SET;
-                    //         Select_Zone = ZONE4;
-                    //         Slider_Value = Zone_Step[ZONE4];
-                    //         Zone_NoPan_Flag[ZONE4] = RESET;
-                    //         Start_Timer(ZONE4_PAN_TIMER, PAN_TIMEOUT);
-                    //     }
-                    //     break;
-#endif
-//               case KEY_ZONE1:
-// #ifdef BRIDGE_AB_ACTIVE
-//                     if(BridgeFlag.AB == RESET)
-// #endif
-//                     {
-//                         Buzzer_Beep(KEY_BEEP_MS);
-//                         if(Select_Zone == ZONE1)
-//                         {
-//                             Select_Zone = ZONE_NONE;
-//                             Flag.Select_Timer_Display = RESET;
-//                         }
-//                         else
-//                         {
-//                             Select_Zone = ZONE1;
-//                             Slider_Value = Zone_Step[ZONE1];
-//                             Zone_NoPan_Flag[ZONE1] = RESET;
-//                             Start_Timer(ZONE1_PAN_TIMER, PAN_TIMEOUT);
-//                         }
-//                     }
-//                     break;
-//                 case KEY_ZONE2:
-//                     Buzzer_Beep(KEY_BEEP_MS);
-// #ifdef BRIDGE_AB_ACTIVE
-//                     if(BridgeFlag.AB == SET && Select_Zone == ZONE_NONE)
-//                     {
-//                         BridgeFlag.AB = RESET;
-//                         Zone_Step[ZONE1] = STEP_0;
-//                     }
-// #endif
-//                     if(Select_Zone == ZONE2)
-//                     {
-//                         Select_Zone = ZONE_NONE;
-//                         Flag.Select_Timer_Display = RESET;
-//                     }
-//                     else
-//                     {
-//                         Select_Zone = ZONE2;
-//                         Slider_Value = Zone_Step[ZONE2];
-//                         Zone_NoPan_Flag[ZONE2] = RESET;
-//                         Start_Timer(ZONE2_PAN_TIMER, PAN_TIMEOUT);
-//                     }
-//                     break;
-//                 case KEY_ZONE3:
-// #ifdef BRIDGE_CD_ACTIVE
-//                     if(BridgeFlag.CD == RESET)
-// #endif
-//                     {
-//                         Buzzer_Beep(KEY_BEEP_MS);
-//                         if(Select_Zone == ZONE3)
-//                         {
-//                             Select_Zone = ZONE_NONE;
-//                             Flag.Select_Timer_Display = RESET;
-//                         }
-//                         else
-//                         {
-//                             Select_Zone = ZONE3;
-//                             Slider_Value = Zone_Step[ZONE3];
-//                             Zone_NoPan_Flag[ZONE3] = RESET;
-//                             Start_Timer(ZONE3_PAN_TIMER, PAN_TIMEOUT);
-//                         }
-//                     }
-//                     break;
-//                 case KEY_ZONE4:
-//                     Buzzer_Beep(KEY_BEEP_MS);
-// #ifdef BRIDGE_CD_ACTIVE
-//                     if(BridgeFlag.CD == SET && Select_Zone == ZONE_NONE)
-//                     {
-//                         BridgeFlag.CD = RESET;
-//                         Zone_Step[ZONE3] = STEP_0;
-//                     }
-// #endif
-//                     if(Select_Zone == ZONE4)
-//                     {
-//                         Select_Zone = ZONE_NONE;
-//                         Flag.Select_Timer_Display = RESET;
-//                     }
-//                     else
-//                     {
-//                         Select_Zone = ZONE4;
-//                         Slider_Value = Zone_Step[ZONE4];
-//                         Zone_NoPan_Flag[ZONE4] = RESET;
-//                         Start_Timer(ZONE4_PAN_TIMER, PAN_TIMEOUT);
-//                     }
-//                     break;
-                case KEY_DEC:
-                    Buzzer_Beep(KEY_BEEP_MS);
-                    if(Timer_Set_Value)
-                    {
-                        Timer_Set_Value--;
-                    }
-                    if(Alarm_Repeat_Counter)
-                    {
-                        Alarm_Repeat_Counter = 0;
-                    }
-                    else if(Flag.Select_Timer_Display == RESET)
-                    {
-                        Flag.Display_Flip = RESET;
-                        Start_Timer(DISPLAY_FLIP_TIMER, DISPLAY_FLIP_TIMEOUT); // for key sync.
-                        if(Select_Zone != ZONE_NONE)
+                switch(Key_Value)
+                {
+                    case KEY_ON_OFF:
+                        Buzzer_Beep(KEY_BEEP_MS);
+                        Flag.System_Pause = RESET;
+                        Start_Timer(UART_PROCCES_TIMER, UART_PROCCES_TIMEOUT);
+                        System_Shutdown();
+                        break;
+                    case KEY_PAUSE:
+                        Buzzer_Beep(KEY_BEEP_MS);
+                        Select_Zone = ZONE_NONE;
+                        Flag.System_Pause = RESET;
+                        Start_Timer(UART_PROCCES_TIMER, UART_PROCCES_TIMEOUT);
+                        break;
+                    default:
+                        break;
+                }
+            }
+            else
+            {
+                switch(Key_Value)
+                {
+                    case KEY_ON_OFF:
+                        Buzzer_Beep(KEY_BEEP_MS);
+                        System_Shutdown();
+                        break;
+                    case KEY_WARM_A:
+                        Buzzer_Beep(KEY_BEEP_MS);
+                        Select_Zone = ZONE_NONE;
+                        break;
+                    case KEY_WARM_B:
+                        Buzzer_Beep(KEY_BEEP_MS);
+                        Select_Zone = ZONE_NONE;
+                        break;
+                    case KEY_LOCK:
+                        Buzzer_Beep(KEY_BEEP_MS);
+                        Select_Zone = ZONE_NONE;
+                        break;
+                    case KEY_PAUSE:
+                        Buzzer_Beep(KEY_BEEP_MS);
+                        Select_Zone = ZONE_NONE;
+                        Flag.System_Pause = SET;
+                        Stop_Timer(UART_PROCCES_TIMER);
+                        break;
+                    case KEY_DEC:
+                        Buzzer_Beep(KEY_BEEP_MS);
+                        if(Timer_Set_Value)
                         {
-                            if(Zone_Step[Select_Zone] > STEP_0)
+                            Timer_Set_Value--;
+                        }
+                        if(Alarm_Repeat_Counter)
+                        {
+                            Alarm_Repeat_Counter = 0;
+                        }
+                        else if(Flag.Select_Timer_Display == RESET)
+                        {
+                            Flag.Display_Flip = RESET;
+                            Start_Timer(DISPLAY_FLIP_TIMER, DISPLAY_FLIP_TIMEOUT); // for key sync.
+                            if(Select_Zone != ZONE_NONE)
+                            {
+                                if(Zone_Step[Select_Zone] > STEP_0)
+                                {
+                                    Flag.Select_Timer_Display = SET;
+                                }
+                            }
+                            else
                             {
                                 Flag.Select_Timer_Display = SET;
                             }
+                            Timer_Set_Value = DEFAULT_TIME_VALUE;
                         }
-                        else
+                        break;
+                    case KEY_INC:
+                        Buzzer_Beep(KEY_BEEP_MS);
+                        if(Timer_Set_Value < 99)
                         {
-                            Flag.Select_Timer_Display = SET;
+                            Timer_Set_Value++;
                         }
-                        Timer_Set_Value = DEFAULT_TIME_VALUE;
-                    }
-                    break;
-                case KEY_INC:
-                    Buzzer_Beep(KEY_BEEP_MS);
-                    if(Timer_Set_Value < 99)
-                    {
-                        Timer_Set_Value++;
-                    }
-                    if(Alarm_Repeat_Counter)
-                    {
-                        Alarm_Repeat_Counter = 0;
-                    }
-                    else if(Flag.Select_Timer_Display == RESET)
-                    {
-                        Flag.Display_Flip = RESET;
-                        Start_Timer(DISPLAY_FLIP_TIMER, DISPLAY_FLIP_TIMEOUT); // for key sync.
-                        if(Select_Zone != ZONE_NONE)
+                        if(Alarm_Repeat_Counter)
                         {
-                            if(Zone_Step[Select_Zone] > STEP_0)
+                            Alarm_Repeat_Counter = 0;
+                        }
+                        else if(Flag.Select_Timer_Display == RESET)
+                        {
+                            Flag.Display_Flip = RESET;
+                            Start_Timer(DISPLAY_FLIP_TIMER, DISPLAY_FLIP_TIMEOUT); // for key sync.
+                            if(Select_Zone != ZONE_NONE)
+                            {
+                                if(Zone_Step[Select_Zone] > STEP_0)
+                                {
+                                    Flag.Select_Timer_Display = SET;
+                                }
+                            }
+                            else
                             {
                                 Flag.Select_Timer_Display = SET;
                             }
+                            Timer_Set_Value = DEFAULT_TIME_VALUE;
                         }
-                        else
-                        {
-                            Flag.Select_Timer_Display = SET;
-                        }
-                        Timer_Set_Value = DEFAULT_TIME_VALUE;
-                    }
-                    break;
-                default:
-                    break;
+                        break;
+                    default:
+                        break;
+                }
             }
             Alarm_Repeat_Counter = 0;
         }
