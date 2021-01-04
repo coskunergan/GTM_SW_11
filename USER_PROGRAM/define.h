@@ -15,7 +15,7 @@
 //---------------------------
 
 //!!!!!!!!!!!!!!!!!!!!!!!!
-//#define TEST_MODE
+#define TEST_MODE
 //!!!!!!!!!!!!!!!!!!!!!!!!
 
 #define CN4_LED_PWM
@@ -60,7 +60,7 @@
 
 #define POWER_ICON_OFF()    _pa4=1
 #define POWER_ICON_ON()    _pa4=0
-#define POWER_ICON_TOGGLE  _pa4=!_pa4
+#define POWER_ICON_TOGGLE() _pa4=!_pa4
 
 #ifdef FAN_SWAP_ACTIVE
 #define FAN1_PIN      _pe6
@@ -105,6 +105,7 @@
 #define IRDA_PROCCES_TIMEOUT		_SEC(1)
 #define SYSTEM_SAFETY_TIMEOUT		_MIN(90)
 #define BRIDGE_ACTIVATE_TIMEOUT		_SEC(1)
+#define KEY_POWER_ICON_CHANGE_TIMEOUT   _SEC(5)
 
 #define ALARM_REPEAT_VALUE	30
 
@@ -130,6 +131,19 @@
 #define KEY_SB5			(1UL<<25)
 #define KEY_SB6			(1UL<<26)
 #define KEY_SB7 		(1UL<<27)
+
+#define KEY_Sx1			(1UL<<20)
+#define KEY_Sx2			(1UL<<21)
+#define KEY_Sx3			(1UL<<24)
+#define KEY_Sx4			(1UL<<28)
+#define KEY_Sx5			(1UL<<29)
+#define KEY_Sx6			(1UL<<30)
+#define KEY_Sx7 		(1UL<<31)
+
+#define KEY_WARM_C 		(1UL<<4)
+#define KEY_WARM_D 		(1UL<<5)
+//#define KEY_WARM_E 		(1UL<<12) // only 5 zone
+//#define KEY_WARM_F 		(1UL<<0)  // only 6 zone 
 
 #define disableinterrupt() 	_emi=0
 #define enableinterrupt() 	_emi=1

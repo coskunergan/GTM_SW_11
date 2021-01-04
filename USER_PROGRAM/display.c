@@ -486,21 +486,21 @@ void PowerOn_Display_Full(void)
 
     Temp_videoRamOven[0][1] = 0xFF;
     Temp_videoRamOven[0][2] = 0xFF;
-    Temp_videoRamOven[0][3] = 0xFF;
+    Temp_videoRamOven[0][3] = 0xF7;
     Temp_videoRamOven[0][4] = 0xFF;
     Temp_videoRamOven[0][5] = 0xFF;
 
     Temp_videoRamOven[1][1] = 0xFF;
     Temp_videoRamOven[1][2] = 0xFF;
-    Temp_videoRamOven[1][3] = 0xFF;
+    Temp_videoRamOven[1][3] = 0xF7;
 
     Temp_videoRamOven[2][1] = 0xFF;
     Temp_videoRamOven[2][2] = 0xFF;
-    Temp_videoRamOven[2][3] = 0xFF;
+    Temp_videoRamOven[2][3] = 0xF7;
 
     Temp_videoRamOven[3][1] = 0xFF;
     Temp_videoRamOven[3][2] = 0xFF;
-    Temp_videoRamOven[3][3] = 0xFF;
+    Temp_videoRamOven[3][3] = 0xF7;
 
     DelayMs(50);
     All_Display_SpecVal();

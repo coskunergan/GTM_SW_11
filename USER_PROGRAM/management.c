@@ -107,6 +107,7 @@ void System_Shutdown(void) // 6 zone ok
         }
     }
     Stop_Timer(DISPLAY_CLEAR_TIMER);
+    Stop_Timer(KEY_LONG_PRESS_TIMER);
     BACKLIGHT_LEDS_OFF();
 }
 /****************************************************************************/
@@ -116,7 +117,6 @@ void System_Start(void) // 6 zone ok
     Buzzer_Beep(START_BEEP_MS);
     Relay_Pull();
     Select_Zone = ZONE_NONE;
-    Flag.System_Pause = RESET;
     if(Flag.System_Locked == RESET)
     {
         System = SYSTEM_ON;
@@ -266,128 +266,128 @@ void Time_Display_Procces(void) // 6 zone ok
         Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = _NULL;
         Display_Show_Point[DISPLAY_TIME_HIGH][0] = Display_Show_Point[DISPLAY_TIME_HIGH][1] = RESET;
         Display_Show_Point[DISPLAY_TIME_LOW][0] = Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
-    }
 
-    if(Flag.Select_Timer_Display == SET)
-    {
-        if(Timer_Set_Value)
+        if(Flag.Select_Timer_Display == SET)
         {
-            Start_Timer(ZONE1_ALARM_TIMER + Select_Zone, _SEC((uint16_t)(Timer_Set_Value) * 60));
-            for(zone = 0; zone < (NUMBER_OF_ZONE + 1); zone++) // stop other all timer flip!
+            if(Timer_Set_Value)
             {
-                if(NUMBER_OF_ZONE > zone)
+                Start_Timer(ZONE1_ALARM_TIMER + Select_Zone, _SEC((uint16_t)(Timer_Set_Value) * 60));
+                for(zone = 0; zone < (NUMBER_OF_ZONE + 1); zone++) // stop other all timer flip!
                 {
-                    if(Display_Timer_Icon_Point[zone][0] == SET)
+                    if(NUMBER_OF_ZONE > zone)
                     {
-                        Display_Timer_Icon_Point[zone][1] = SET;
+                        if(Display_Timer_Icon_Point[zone][0] == SET)
+                        {
+                            Display_Timer_Icon_Point[zone][1] = SET;
+                        }
+                    }
+                    else if(Display_Show_Point[DISPLAY_TIME_LOW][0] == SET)
+                    {
+                        Display_Show_Point[DISPLAY_TIME_LOW][1] = SET;
                     }
                 }
-                else if(Display_Show_Point[DISPLAY_TIME_LOW][0] == SET)
+                if(Select_Zone != ZONE_NONE)
                 {
-                    Display_Show_Point[DISPLAY_TIME_LOW][1] = SET;
+                    Display_Timer_Icon_Point[Select_Zone][0] = SET;
+                    Display_Timer_Icon_Point[Select_Zone][1] = RESET;
                 }
-            }
-            if(Select_Zone != ZONE_NONE)
-            {
-                Display_Timer_Icon_Point[Select_Zone][0] = SET;
-                Display_Timer_Icon_Point[Select_Zone][1] = RESET;
+                else
+                {
+                    Display_Show_Point[DISPLAY_TIME_LOW][0] = SET;
+                    Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
+                }
             }
             else
             {
-                Display_Show_Point[DISPLAY_TIME_LOW][0] = SET;
-                Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
+                Stop_Timer(ZONE1_ALARM_TIMER + Select_Zone);
             }
+            Display_Show_Char[DISPLAY_TIME_HIGH][0] = Display_Show_Char[DISPLAY_TIME_HIGH][1] = ((Timer_Set_Value / 10) % 10);
+            Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = (Timer_Set_Value % 10);
         }
         else
         {
-            Stop_Timer(ZONE1_ALARM_TIMER + Select_Zone);
-        }
-        Display_Show_Char[DISPLAY_TIME_HIGH][0] = Display_Show_Char[DISPLAY_TIME_HIGH][1] = ((Timer_Set_Value / 10) % 10);
-        Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = (Timer_Set_Value % 10);
-    }
-    else
-    {
-        delay = 0xFFFF;
-        timer = 0xFF;
-        for(zone = 0; zone < (NUMBER_OF_ZONE + 1); zone++) // find to small elapsed time.
-        {
-            if(Is_Timer_Active(ZONE1_ALARM_TIMER + zone) == SET)
+            delay = 0xFFFF;
+            timer = 0xFF;
+            for(zone = 0; zone < (NUMBER_OF_ZONE + 1); zone++) // find to small elapsed time.
             {
-                temp = Get_Timer_Elapsed(ZONE1_ALARM_TIMER + zone);
-                if(NUMBER_OF_ZONE > zone)
+                if(Is_Timer_Active(ZONE1_ALARM_TIMER + zone) == SET)
                 {
-                    Display_Timer_Icon_Point[zone][0] = Display_Timer_Icon_Point[zone][1] = SET;
+                    temp = Get_Timer_Elapsed(ZONE1_ALARM_TIMER + zone);
+                    if(NUMBER_OF_ZONE > zone)
+                    {
+                        Display_Timer_Icon_Point[zone][0] = Display_Timer_Icon_Point[zone][1] = SET;
+                    }
+                    else
+                    {
+                        Start_Timer(SYSTEM_OFF_TIMER, SYSTEM_OFF_TIMEOUT); // shift for alarm.
+                        Display_Show_Point[DISPLAY_TIME_LOW][0] = Display_Show_Point[DISPLAY_TIME_LOW][1] = SET;
+                    }
+                    if(temp < delay)
+                    {
+                        delay = temp;
+                        timer = zone;
+                    }
                 }
                 else
                 {
-                    Start_Timer(SYSTEM_OFF_TIMER, SYSTEM_OFF_TIMEOUT); // shift for alarm.
-                    Display_Show_Point[DISPLAY_TIME_LOW][0] = Display_Show_Point[DISPLAY_TIME_LOW][1] = SET;
-                }
-                if(temp < delay)
-                {
-                    delay = temp;
-                    timer = zone;
+                    if(NUMBER_OF_ZONE > zone)
+                    {
+                        Display_Timer_Icon_Point[zone][0] = Display_Timer_Icon_Point[zone][1] = RESET;
+                    }
+                    else
+                    {
+                        Display_Show_Point[DISPLAY_TIME_LOW][0] = Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
+                    }
                 }
             }
-            else
+            if(timer != 0xFF)
             {
-                if(NUMBER_OF_ZONE > zone)
+                if(NUMBER_OF_ZONE > timer)
                 {
-                    Display_Timer_Icon_Point[zone][0] = Display_Timer_Icon_Point[zone][1] = RESET;
+                    Display_Timer_Icon_Point[timer][1] = RESET;
                 }
                 else
                 {
-                    Display_Show_Point[DISPLAY_TIME_LOW][0] = Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
+                    Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
                 }
+                delay += 600;
+                Display_Show_Char[DISPLAY_TIME_HIGH][0] = Display_Show_Char[DISPLAY_TIME_HIGH][1] = ((delay / 6000) % 10);
+                Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = ((delay / 600) % 10);
             }
         }
-        if(timer != 0xFF)
-        {
-            if(NUMBER_OF_ZONE > timer)
-            {
-                Display_Timer_Icon_Point[timer][1] = RESET;
-            }
-            else
-            {
-                Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
-            }
-            delay += 600;
-            Display_Show_Char[DISPLAY_TIME_HIGH][0] = Display_Show_Char[DISPLAY_TIME_HIGH][1] = ((delay / 6000) % 10);
-            Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = ((delay / 600) % 10);
-        }
-    }
 
-    if(Alarm_Repeat_Counter)
-    {
-        Display_Show_Char[DISPLAY_TIME_HIGH][0] = _0;
-        Display_Show_Char[DISPLAY_TIME_LOW][0] = _0;
-        Display_Show_Char[DISPLAY_TIME_HIGH][1] = _NULL;
-        Display_Show_Char[DISPLAY_TIME_LOW][1] = _NULL;
-    }
-    else if((Key_Value) && (System == SYSTEM_LOCK))
-    {
-        Start_Timer(DISPLAY_CLEAR_TIMER, KEY_LOCK_DISPLAY_TIMEOUT);
-        Display_Show_Char[DISPLAY_TIME_HIGH][0] = Display_Show_Char[DISPLAY_TIME_HIGH][1] = _L;
-        Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = _o;
-        Display_Show_Point[DISPLAY_TIME_HIGH][0] = Display_Show_Point[DISPLAY_TIME_HIGH][1] = RESET;
-        Display_Show_Point[DISPLAY_TIME_LOW][0] = Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
-    }
-    for(zone = 0; zone < NUMBER_OF_ZONE; zone++)
-    {
-        if(Zone_Errors[zone] & NO_CONNECTION_NTC)
+        if(Alarm_Repeat_Counter)
         {
-            Display_Show_Char[DISPLAY_TIME_HIGH][0] = Display_Show_Char[DISPLAY_TIME_HIGH][1] = _F;
-            Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = _3;
+            Display_Show_Char[DISPLAY_TIME_HIGH][0] = _0;
+            Display_Show_Char[DISPLAY_TIME_LOW][0] = _0;
+            Display_Show_Char[DISPLAY_TIME_HIGH][1] = _NULL;
+            Display_Show_Char[DISPLAY_TIME_LOW][1] = _NULL;
+        }
+        else if((Key_Value) && (System == SYSTEM_LOCK))
+        {
+            Start_Timer(DISPLAY_CLEAR_TIMER, KEY_LOCK_DISPLAY_TIMEOUT);
+            Display_Show_Char[DISPLAY_TIME_HIGH][0] = Display_Show_Char[DISPLAY_TIME_HIGH][1] = _L;
+            Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = _o;
             Display_Show_Point[DISPLAY_TIME_HIGH][0] = Display_Show_Point[DISPLAY_TIME_HIGH][1] = RESET;
             Display_Show_Point[DISPLAY_TIME_LOW][0] = Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
         }
-    }
-    if(Flag.System_Pause == SET)
-    {
-        Display_Show_Char[DISPLAY_TIME_HIGH][0] = _EQUAL;
-        Display_Show_Char[DISPLAY_TIME_LOW][0] = _EQUAL;
-        Display_Show_Char[DISPLAY_TIME_HIGH][1] = _EQUAL;
-        Display_Show_Char[DISPLAY_TIME_LOW][1] = _EQUAL;
+        for(zone = 0; zone < NUMBER_OF_ZONE; zone++)
+        {
+            if(Zone_Errors[zone] & NO_CONNECTION_NTC)
+            {
+                Display_Show_Char[DISPLAY_TIME_HIGH][0] = Display_Show_Char[DISPLAY_TIME_HIGH][1] = _F;
+                Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = _3;
+                Display_Show_Point[DISPLAY_TIME_HIGH][0] = Display_Show_Point[DISPLAY_TIME_HIGH][1] = RESET;
+                Display_Show_Point[DISPLAY_TIME_LOW][0] = Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
+            }
+        }
+        if(Flag.System_Pause == SET)
+        {
+            Display_Show_Char[DISPLAY_TIME_HIGH][0] = _EQUAL;
+            Display_Show_Char[DISPLAY_TIME_LOW][0] = _EQUAL;
+            Display_Show_Char[DISPLAY_TIME_HIGH][1] = _EQUAL;
+            Display_Show_Char[DISPLAY_TIME_LOW][1] = _EQUAL;
+        }
     }
     Display_CharacterWrite(DISPLAY_TIME_HIGH, Display_Show_Char[DISPLAY_TIME_HIGH][Flag.Display_Flip]);
     Display_DotPointWrite(DISPLAY_TIME_HIGH, Display_Show_Point[DISPLAY_TIME_HIGH][Flag.Display_Flip]);
@@ -940,9 +940,18 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             }
             break;
         case KEY_LONG_PRESS_TIMER:
-            if(Key_Value == KEY_ON_OFF && System == SYSTEM_OFF)
+            if(Key_Value == KEY_ON_OFF)
             {
-                System_Start();
+                if(System == SYSTEM_OFF)
+                {
+                    Start_Timer(KEY_LONG_PRESS_TIMER, KEY_POWER_ICON_CHANGE_TIMEOUT);
+                    System_Start();
+                }
+                else
+                {
+                    Buzzer_Beep(KEY_BEEP_MS);
+                    POWER_ICON_TOGGLE();
+                }
             }
             if(Key_Value == KEY_LOCK)
             {
@@ -976,8 +985,8 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
                 Zone_Step[zone] = STEP_0;
             }
             Slider_Value = 0;
-            Start_Timer(MULTI_KEY_PRESS_TIMER, _SEC(0.3));
             Start_Timer(DISPLAY_CLEAR_TIMER, _SEC(2));
+            Start_Timer(MULTI_KEY_PRESS_TIMER, _MSEC(300));// buzzer period            
             Buzzer_Beep(KEY_BEEP_MS);
             break;
         case FAST_KEY_TIMER:
