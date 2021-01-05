@@ -41,4 +41,6 @@
 
 #include "irda.h"
 
+#include "i2c_touch.h"
+
 #endif 

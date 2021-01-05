@@ -1247,6 +1247,7 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
 void Key_Procces(void)
 {
     uint8_t i, j;
+    uint16_t key_temp;
 
     if(SCAN_CYCLEF) // 10ms
     {
@@ -1257,6 +1258,9 @@ void Key_Procces(void)
         Key_Value |= (uint32_t)((uint32_t)DATA_BUF[2] << 16);
         Key_Value |= (uint32_t)((uint32_t)DATA_BUF[3] << 24);
         enableinterrupt();
+        key_temp=i2cTouchKey_GetLeft();        
+        key_temp|=i2cTouchKey_GetRight();
+        i2cTouchKey_Write(TOUCH_BACKLIGHT_ON);
     }
     //-------------------
     if(Key_Value == 0)
