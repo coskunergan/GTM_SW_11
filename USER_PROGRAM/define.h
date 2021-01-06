@@ -132,18 +132,15 @@
 #define KEY_SB6			(1UL<<26)
 #define KEY_SB7 		(1UL<<27)
 
-#define KEY_Sx1			(1UL<<20)
-#define KEY_Sx2			(1UL<<21)
-#define KEY_Sx3			(1UL<<24)
-#define KEY_Sx4			(1UL<<28)
-#define KEY_Sx5			(1UL<<29)
-#define KEY_Sx6			(1UL<<30)
-#define KEY_Sx7 		(1UL<<31)
-
-#define KEY_WARM_C 		(1UL<<4)
-#define KEY_WARM_D 		(1UL<<5)
-//#define KEY_WARM_E 		(1UL<<12) // only 5 zone
-//#define KEY_WARM_F 		(1UL<<0)  // only 6 zone 
+#define exKEY_WARM 		(1UL<<8)
+#define exKEY_S1		(1UL<<7)
+#define exKEY_S2		(1UL<<6)
+#define exKEY_S3		(1UL<<5)
+#define exKEY_S4		(1UL<<4)
+#define exKEY_S5		(1UL<<3)
+#define exKEY_S6	        (1UL<<2)
+#define exKEY_S7 		(1UL<<1)
+#define exKEY_BRIDGE		(1UL<<0)
 
 #define disableinterrupt() 	_emi=0
 #define enableinterrupt() 	_emi=1

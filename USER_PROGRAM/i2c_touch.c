@@ -25,47 +25,9 @@
 
 #define     CON_ADDR    0x81
 
-#define     _nop0()     {_nop();_nop();_nop();_nop();_nop();_nop();_nop(); }
-
-#define     ClearWDT()  { _clrwdt(); _clrwdt1(); _clrwdt2(); }
-
-#define _nop5   _nop6
-
 /****************************************************************************/
-void _nop6(void)
+void DelayI2C(void)
 {
-    _nop();
-    _nop();
-    _nop();
-    _nop();
-    _nop();
-    _nop();
-}
-/****************************************************************************/
-void _nop9(void)
-{
-    _nop();
-    _nop();
-    _nop();
-    _nop();
-    _nop();
-    _nop();
-    _nop();
-    _nop();
-    _nop();
-}
-/****************************************************************************/
-void Delay11us(void)
-{
-    _nop();
-    _nop();
-    _nop();
-    _nop();
-    _nop();
-    _nop();
-    _nop();
-    _nop();
-    _nop();
     _nop();
     _nop();
     _nop();
@@ -73,26 +35,20 @@ void Delay11us(void)
 /****************************************************************************/
 void i2cTouchKey_Write(unsigned char write_byte)
 {
-    volatile uint8_t    addr;
-    volatile uint8_t    bitnum;
-
-    addr = CON_ADDR & 0xFE;
+    uint8_t    addr = CON_ADDR & 0xFE;
+    uint8_t    bitnum;
 
     COMMON_SDA_OUTPUT();
     COMMON_SCL = 0;
     COMMON_SDA = 1;
-    Delay11us();
+    DelayI2C();
     COMMON_SCL = 1;
-    Delay11us();
+    DelayI2C();
     COMMON_SDA = 0;
-    Delay11us();
+    DelayI2C();
     COMMON_SCL = 0;
-    Delay11us();
-    ClearWDT();
-
     for(bitnum = 0; bitnum < 8; bitnum++)
     {
-        COMMON_SCL = 0;
         if(addr & 0x80)
         {
             COMMON_SDA = 1;
@@ -101,19 +57,15 @@ void i2cTouchKey_Write(unsigned char write_byte)
         {
             COMMON_SDA = 0;
         }
-        addr = addr << 1;
-        Delay11us();
+        DelayI2C();
         COMMON_SCL = 1;
-        Delay11us();
+        addr <<= 1;
+        DelayI2C();
         COMMON_SCL = 0;
-        ClearWDT();
     }
-
-    COMMON_SDA = 0;
-    Delay11us();
+    DelayI2C();
     COMMON_SCL = 1;
-    Delay11us();
-
+    DelayI2C();
     COMMON_SCL = 0;
     for(bitnum = 0; bitnum < 8; bitnum++)
     {
@@ -125,63 +77,41 @@ void i2cTouchKey_Write(unsigned char write_byte)
         {
             COMMON_SDA = 0;
         }
-        Delay11us();
+        DelayI2C();
         COMMON_SCL = 1;
-        Delay11us();
-        write_byte = write_byte << 1;
+        DelayI2C();
+        write_byte <<= 1;
         COMMON_SCL = 0;
     }
-
-    COMMON_SCL = 0;
-    Delay11us();
-    COMMON_SDA = 0;
-    Delay11us();
+    DelayI2C();
     COMMON_SCL = 1;
-    Delay11us();
-
+    DelayI2C();
     COMMON_SCL = 0;
-    Delay11us();
-    COMMON_SDA = 1;
+    DelayI2C();
     COMMON_SDA_INPUT();
 }
 /****************************************************************************/
-unsigned int i2cTouchKey_GetLeft(void)
+uint16_t i2cTouchKey_GetLeft(void)
 {
-    volatile uint8_t    addr;
-    volatile uint8_t    bitnum;
+    uint8_t  addr = CON_ADDR;
+    uint8_t  bitnum;
+    uint8_t  temp1, temp2;
 
-    volatile uint16_t        u16key2byte;
-
-    volatile uint8_t    u8KeyByte1;
-    volatile uint8_t    u8KeyByte2;
-
-    addr = CON_ADDR;
-
-    u16key2byte = u8KeyByte1 = u8KeyByte2 = 0;
+    temp1 = temp2 = 0;
 
     SDA_L_OUTPUT();
     SCL_L = 0;
-    Delay11us();
+    DelayI2C();
     SDA_L = 1;
-    Delay11us();
+    DelayI2C();
     SCL_L = 1;
-    Delay11us();
+    DelayI2C();
     SDA_L = 0;
-    Delay11us();
-    _nop9();
+    DelayI2C();
     SCL_L = 0;
-    _nop9();
-    Delay11us();
-    Delay11us();
-    _nop9();
-
-    ClearWDT();
 
     for(bitnum = 0; bitnum < 8; bitnum++)
     {
-        SCL_L = 0;
-        _nop9();
-
         if(addr & 0x80)
         {
             SDA_L = 1;
@@ -190,238 +120,92 @@ unsigned int i2cTouchKey_GetLeft(void)
         {
             SDA_L = 0;
         }
-        addr = addr << 1;
-        Delay11us();
+        DelayI2C();
         SCL_L = 1;
-        Delay11us();
+        addr <<= 1;
+        DelayI2C();
         SCL_L = 0;
-
-        ClearWDT();
     }
 
-    SCL_L = 0;
-    _nop();
-    _nop9();
-    _nop();
-    SDA_L = 1;
-    _nop();
-    _nop9();
-    _nop();
-
+    DelayI2C();
     SDA_L_INPUT();
-
-    _nop();
-    Delay11us();
-    _nop();
     SCL_L = 1;
-    _nop();
-    Delay11us();
-    _nop();
-
-    ClearWDT();
+    DelayI2C();
 
     if(SDA_L)
     {
-        SCL_L = 0;
-        _nop();
-        _nop9();
-        _nop();
-        SDA_L_OUTPUT();
-        _nop();
-        _nop();
-        SDA_L = 1;
-        _nop();
-        _nop9();
-        _nop();
-        SCL_L = 1;
-        _nop();
-        Delay11us();
-        Delay11us();
-        _nop();
-
-        SCL_L = 0;
-        _nop();
-        _nop();
-        Delay11us();
-        _nop();
-        SDA_L = 0;
-        Delay11us();
-        SCL_L = 1;
-        _nop9();
-        _nop9();
-        _nop9();
-        SDA_L = 1;
-        _nop9();
-        _nop();
         return(0);
     }
-
-    ClearWDT();
-
-    _nop();
+    DelayI2C();
     SCL_L = 0;
-    _nop();
-    Delay11us();
-    _nop();
+    DelayI2C();
+    DelayI2C();
+    DelayI2C();
+    DelayI2C();
+
     for(bitnum = 0; bitnum < 8; bitnum++)
     {
         SCL_L = 1;
-        _nop();
-        Delay11us();
-        _nop();
-
-        if(SDA_L)
+        DelayI2C();
+        temp1 <<= 1;
+        if(!SDA_L)
         {
-            u8KeyByte1 = u8KeyByte1 << 1;
-            u8KeyByte1 = u8KeyByte1 | 0x01;
+            temp1 |= 1;
         }
-        else
-        {
-            u8KeyByte1 = u8KeyByte1 << 1;
-        }
-        _nop();
         SCL_L = 0;
-        _nop();
-        Delay11us();
-        _nop();
-
-        ClearWDT();
+        DelayI2C();
     }
 
-    SCL_L = 0;
-    _nop();
-    Delay11us();
-    _nop();
-
     SDA_L_OUTPUT();
-
-    _nop();
     SDA_L = 0;
-    _nop();
+    DelayI2C();
     SCL_L = 1;
-    _nop();
-    _nop9();
-    _nop();
-
-
+    DelayI2C();
+    DelayI2C();
+    DelayI2C();
     SCL_L = 0;
-    _nop();
-    _nop6();
-    SDA_L = 1;
-    _nop();
-
+    DelayI2C();
     SDA_L_INPUT();
-
-    _nop();
-    _nop9();
-    _nop();
-
-    ClearWDT();
+    DelayI2C();
+    DelayI2C();
+    DelayI2C();
 
     for(bitnum = 0; bitnum < 8; bitnum++)
     {
         SCL_L = 1;
-        _nop();
-        _nop6();
-        _nop();
-
-        if(SDA_L)
+        DelayI2C();
+        temp2 <<= 1;
+        if(!SDA_L)
         {
-            u8KeyByte2 = u8KeyByte2 << 1;
-            u8KeyByte2 = u8KeyByte2 | 0x01;
+            temp2 |= 1;
         }
-        else
-        {
-            u8KeyByte2 = u8KeyByte2 << 1;
-        }
-
         SCL_L = 0;
-        _nop();
-        Delay11us();
-        _nop();
-        ClearWDT();
+        DelayI2C();
     }
-
-    SCL_L = 0;
-    _nop();
-    _nop9();
-    _nop();
-
-    SDA_L_OUTPUT();
-
-    _nop();
-    _nop();
-    SDA_L = 1;
-    _nop();
-    _nop9();
-    _nop();
-    SCL_L = 1;
-    _nop();
-    Delay11us();
-    Delay11us();
-    _nop();
-
-    SCL_L = 0;
-    _nop();
-    Delay11us();
-    _nop();
-    SDA_L = 0;
-    Delay11us();
-    SCL_L = 1;
-    _nop9();
-    _nop9();
-    _nop9();
-    SDA_L = 1;
-    _nop9();
-    _nop();
-
-    ClearWDT();
-
-    u16key2byte |= u8KeyByte2 << 8;
-    u16key2byte |= u8KeyByte1 << 0;
-
-    u16key2byte ^= 0xFFFF;
-
-    _emi = 1;
-
-    return(u16key2byte);
-
+    return ((uint16_t)temp1 | (temp2 << 8));
 }
 /****************************************************************************/
-unsigned int i2cTouchKey_GetRight(void)
+uint16_t i2cTouchKey_GetRight(void)
 {
-    volatile uint8_t    addr;
-    volatile uint8_t    bitnum;
-    volatile uint16_t  u16key2byte;
-    volatile uint8_t    u8KeyByte1;
-    volatile uint8_t    u8KeyByte2;
+    uint8_t  addr = CON_ADDR;
+    uint8_t  bitnum;
+    uint8_t  temp1, temp2;
 
-    addr = CON_ADDR;
-
-    u16key2byte = u8KeyByte1 = u8KeyByte2 = 0;
+    temp1 = temp2 = 0;
 
     SDA_R_OUTPUT();
     SCL_R = 0;
-    Delay11us();
+    DelayI2C();
     SDA_R = 1;
-    Delay11us();
+    DelayI2C();
     SCL_R = 1;
-    Delay11us();
+    DelayI2C();
     SDA_R = 0;
-    Delay11us();
-    _nop9();
+    DelayI2C();
     SCL_R = 0;
-    _nop9();
-    Delay11us();
-    Delay11us();
-    _nop9();
-
-    ClearWDT();
 
     for(bitnum = 0; bitnum < 8; bitnum++)
     {
-        SCL_R = 0;
-        _nop9();
         if(addr & 0x80)
         {
             SDA_R = 1;
@@ -430,179 +214,68 @@ unsigned int i2cTouchKey_GetRight(void)
         {
             SDA_R = 0;
         }
-        addr = addr << 1;
-        _nop();
-        _nop6();
+        DelayI2C();
         SCL_R = 1;
-        Delay11us();
+        addr <<= 1;
+        DelayI2C();
         SCL_R = 0;
-
-        ClearWDT();
     }
 
-    SCL_R = 0;
-    _nop();
-    _nop9();
-    _nop();
-    SDA_R = 1;
-    _nop();
-    _nop9();
-    _nop();
+    DelayI2C();
     SDA_R_INPUT();
-    _nop();
-    Delay11us();
-    _nop();
     SCL_R = 1;
-    _nop();
-    Delay11us();
-    _nop();
-
-    ClearWDT();
-
+    DelayI2C();
     if(SDA_R)
     {
-
-        SCL_R = 0;
-        _nop();
-        _nop9();
-        _nop();
-        SDA_R_OUTPUT();
-        _nop();
-        _nop();
-        SDA_R = 1;
-        _nop();
-        _nop9();
-        _nop();
-        SCL_R = 1;
-        _nop();
-        Delay11us();
-        Delay11us();
-        _nop();
-
-        SCL_R = 0;
-        _nop();
-        Delay11us();
-        _nop();
-        SDA_R = 0;
-        Delay11us();
-        SCL_R = 1;
-        _nop9();
-        _nop9();
-        _nop9();
-        SDA_R = 1;
-        _nop9();
-        _nop();
         return(0);
     }
-
-    ClearWDT();
+    DelayI2C();
     SCL_R = 0;
-    Delay11us();
+    DelayI2C();
+    DelayI2C();
+    DelayI2C();
+    DelayI2C();
 
     for(bitnum = 0; bitnum < 8; bitnum++)
     {
         SCL_R = 1;
-        _nop6();
-
-        if(SDA_R)
+        DelayI2C();
+        temp1 <<= 1;
+        if(!SDA_R)
         {
-            u8KeyByte1 = u8KeyByte1 << 1;
-            u8KeyByte1 = u8KeyByte1 | 0x01;
-        }
-        else
-        {
-            u8KeyByte1 = u8KeyByte1 << 1;
+            temp1 |= 1;
         }
         SCL_R = 0;
-        Delay11us();
-
-        ClearWDT();
+        DelayI2C();
     }
 
-    SCL_R = 0;
-    _nop();
-    _nop6();
     SDA_R_OUTPUT();
-    _nop();
     SDA_R = 0;
-    _nop();
+    DelayI2C();
     SCL_R = 1;
-    _nop();
-    _nop9();
-
+    DelayI2C();
+    DelayI2C();
+    DelayI2C();
     SCL_R = 0;
-    _nop();
-    _nop6();
-    SDA_R = 1;
-    _nop();
+    DelayI2C();
     SDA_R_INPUT();
-    _nop();
-    _nop9();
-
-    ClearWDT();
+    DelayI2C();
+    DelayI2C();
+    DelayI2C();
 
     for(bitnum = 0; bitnum < 8; bitnum++)
     {
         SCL_R = 1;
-        _nop5();
-
-        if(SDA_R)
+        DelayI2C();
+        temp2 <<= 1;
+        if(!SDA_R)
         {
-            u8KeyByte2 = u8KeyByte2 << 1;
-            u8KeyByte2 = u8KeyByte2 | 0x01;
+            temp2 |= 1;
         }
-        else
-        {
-            u8KeyByte2 = u8KeyByte2 << 1;
-        }
-
         SCL_R = 0;
-        Delay11us();
-
-        ClearWDT();
+        DelayI2C();
     }
-
-    SCL_R = 0;
-    _nop();
-    _nop9();
-    _nop();
-    SDA_R_OUTPUT();
-    _nop();
-    _nop();
-    SDA_R = 1;
-    _nop();
-    _nop9();
-    _nop();
-    SCL_R = 1;
-    _nop();
-    Delay11us();
-    Delay11us();
-    _nop();
-
-    SCL_R = 0;
-    _nop();
-    Delay11us();
-    _nop();
-    SDA_R = 0;
-    Delay11us();
-    SCL_R = 1;
-    _nop9();
-    _nop9();
-    _nop9();
-    SDA_R = 1;
-    _nop9();
-    _nop();
-
-    ClearWDT();
-
-    u16key2byte |= u8KeyByte2 << 8;
-    u16key2byte |= u8KeyByte1 << 0;
-
-    u16key2byte ^= 0xFFFF;
-
-    _emi = 1;
-
-    return(u16key2byte);
+    return ((uint16_t)temp1 | (temp2 << 8));
 }
 /****************************************************************************/
 /****************************************************************************/

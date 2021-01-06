@@ -109,6 +109,7 @@ void System_Shutdown(void) // 6 zone ok
     Stop_Timer(DISPLAY_CLEAR_TIMER);
     Stop_Timer(KEY_LONG_PRESS_TIMER);
     BACKLIGHT_LEDS_OFF();
+    i2cTouchKey_Write(TOUCH_BACKLIGHT_OFF);
 }
 /****************************************************************************/
 void System_Start(void) // 6 zone ok
@@ -136,6 +137,7 @@ void System_Start(void) // 6 zone ok
     }
     Start_Timer(BRIDGE_ACTIVATE_TIMER, _SEC(10));
     BACKLIGHT_LEDS_ON();
+    i2cTouchKey_Write(TOUCH_BACKLIGHT_ON);
 }
 /****************************************************************************/
 void Decrease_High_Step_Zone(void)
@@ -986,7 +988,7 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             }
             Slider_Value = 0;
             Start_Timer(DISPLAY_CLEAR_TIMER, _SEC(2));
-            Start_Timer(MULTI_KEY_PRESS_TIMER, _MSEC(300));// buzzer period            
+            Start_Timer(MULTI_KEY_PRESS_TIMER, _MSEC(300));// buzzer period
             Buzzer_Beep(KEY_BEEP_MS);
             break;
         case FAST_KEY_TIMER:
@@ -1247,7 +1249,7 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
 void Key_Procces(void)
 {
     uint8_t i, j;
-    uint16_t key_temp;
+    uint16_t key_temp = 0;
 
     if(SCAN_CYCLEF) // 10ms
     {
@@ -1257,11 +1259,84 @@ void Key_Procces(void)
         Key_Value |= (uint32_t)((uint32_t)DATA_BUF[1] << 8);
         Key_Value |= (uint32_t)((uint32_t)DATA_BUF[2] << 16);
         Key_Value |= (uint32_t)((uint32_t)DATA_BUF[3] << 24);
+        key_temp = i2cTouchKey_GetLeft();
+        if(key_temp == 0)
+        {
+            key_temp = i2cTouchKey_GetRight();
+            if(key_temp)
+            {
+                Select_Zone = ZONE2;
+            }
+        }
+        else
+        {
+            Select_Zone = ZONE1;
+        }        
         enableinterrupt();
-        key_temp=i2cTouchKey_GetLeft();        
-        key_temp|=i2cTouchKey_GetRight();
-        i2cTouchKey_Write(TOUCH_BACKLIGHT_ON);
+        if(key_temp)
+        {
+            Flag.Select_Timer_Display = RESET;
+            Zone_NoPan_Flag[Select_Zone] = RESET;
+            Start_Timer(ZONE1_PAN_TIMER + Select_Zone, PAN_TIMEOUT);
+            switch(key_temp)
+            {
+                case exKEY_WARM:
+                    Buzzer_Beep(KEY_BEEP_MS);
+                    break;
+                case exKEY_S1:
+                    Slider_Value = 0;
+                    break;
+                case exKEY_S1|exKEY_S2:
+                    Slider_Value = 0;
+                    break;
+                case exKEY_S2:
+                    Slider_Value = 1;
+                    break;
+                case exKEY_S2|exKEY_S3:
+                    Slider_Value = 2;
+                    break;
+                case exKEY_S3:
+                    Slider_Value = 3;
+                    break;
+                case exKEY_S3|exKEY_S4:
+                    Slider_Value = 4;
+                    break;
+                case exKEY_S4:
+                    Slider_Value = 5;
+                    break;
+                case exKEY_S4|exKEY_S5:
+                    Slider_Value = 6;
+                    break;
+                case exKEY_S5:
+                    Slider_Value = 7;
+                    break;
+                case exKEY_S5|exKEY_S6:
+                    Slider_Value = 8;
+                    break;
+                case exKEY_S6:
+                    Slider_Value = 9;
+                    break;
+                case exKEY_S6|exKEY_S7:
+                    Slider_Value = 9;
+                    break;
+                case exKEY_S7:
+                    Slider_Value = 10;
+                    Start_Timer(ZONE1_BOOST_TIMER + Select_Zone, BOOST_TIMEOUT);
+                    break;
+                default:
+                    break;
+            }
+        }
     }
+    // 1 -> bridge
+    // 2 -> slider 7
+    // 4 -> slider 6
+    // 8 -> slider 5
+    // 10 -> slider 4
+    // 20 -> slider 3
+    // 40 -> slider 2
+    // 80 -> slider 1
+    // 100 -> warn
     //-------------------
     if(Key_Value == 0)
     {
