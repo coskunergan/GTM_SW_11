@@ -14,8 +14,7 @@
 #define TOUCH_BACKLIGHT_ON  0xAA
 #define TOUCH_BACKLIGHT_OFF  0x55
 
-uint16_t i2cTouchKey_GetRight(void);
-uint16_t i2cTouchKey_GetLeft(void);
 void i2cTouchKey_Write(uint8_t write_byte);
+void i2cTouchKey_Read(uint16_t *left_val, uint16_t *rigth_val);
 
 #endif

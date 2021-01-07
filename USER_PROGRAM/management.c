@@ -10,6 +10,8 @@
 
 //-------------------------------
 uint32_t Key_Value;
+uint16_t exKey_LeftValue;
+uint16_t exKey_RightValue;
 uint8_t Slider_Value;
 System_t System;
 Global_Flag_t Flag;
@@ -972,6 +974,18 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
                     System = SYSTEM_ON;
                 }
             }
+            if((exKey_LeftValue & (exKEY_S1 | exKEY_S2 | exKEY_S3 | exKEY_S4 | exKEY_S5 | exKEY_S6 | exKEY_S7))
+                    && (Key_Value & (KEY_SA1 | KEY_SA2 | KEY_SA3 | KEY_SA4 | KEY_SA5 | KEY_SA6 | KEY_SA7)))
+            {
+                Buzzer_Beep(KEY_BEEP_MS);
+                BridgeFlag.AB=!BridgeFlag.AB;
+            }
+            else if((exKey_RightValue & (exKEY_S1 | exKEY_S2 | exKEY_S3 | exKEY_S4 | exKEY_S5 | exKEY_S6 | exKEY_S7))
+                && (Key_Value & (KEY_SB1 | KEY_SB2 | KEY_SB3 | KEY_SB4 | KEY_SB5 | KEY_SB6 | KEY_SB7)))
+            {
+                Buzzer_Beep(KEY_BEEP_MS);
+                BridgeFlag.CD=!BridgeFlag.CD;
+            }
             break;
         case MULTI_KEY_PRESS_TIMER:
             Display_Show_Char[DISPLAY_TIME_HIGH][0] = _E;
@@ -1249,7 +1263,6 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
 void Key_Procces(void)
 {
     uint8_t i, j;
-    uint16_t key_temp = 0;
 
     if(SCAN_CYCLEF) // 10ms
     {
@@ -1259,84 +1272,121 @@ void Key_Procces(void)
         Key_Value |= (uint32_t)((uint32_t)DATA_BUF[1] << 8);
         Key_Value |= (uint32_t)((uint32_t)DATA_BUF[2] << 16);
         Key_Value |= (uint32_t)((uint32_t)DATA_BUF[3] << 24);
-        key_temp = i2cTouchKey_GetLeft();
-        if(key_temp == 0)
-        {
-            key_temp = i2cTouchKey_GetRight();
-            if(key_temp)
-            {
-                Select_Zone = ZONE2;
-            }
-        }
-        else
-        {
-            Select_Zone = ZONE1;
-        }        
+        i2cTouchKey_Read(&exKey_LeftValue, &exKey_RightValue);
         enableinterrupt();
-        if(key_temp)
+    }
+    //-------------------
+    if(exKey_LeftValue)
+    {
+        Flag.Select_Timer_Display = RESET;
+        Select_Zone = ZONE1;
+        Zone_NoPan_Flag[Select_Zone] = RESET;
+        Start_Timer(ZONE1_PAN_TIMER + Select_Zone, PAN_TIMEOUT);
+        switch(exKey_LeftValue)
         {
-            Flag.Select_Timer_Display = RESET;
-            Zone_NoPan_Flag[Select_Zone] = RESET;
-            Start_Timer(ZONE1_PAN_TIMER + Select_Zone, PAN_TIMEOUT);
-            switch(key_temp)
-            {
-                case exKEY_WARM:
-                    Buzzer_Beep(KEY_BEEP_MS);
-                    break;
-                case exKEY_S1:
-                    Slider_Value = 0;
-                    break;
-                case exKEY_S1|exKEY_S2:
-                    Slider_Value = 0;
-                    break;
-                case exKEY_S2:
-                    Slider_Value = 1;
-                    break;
-                case exKEY_S2|exKEY_S3:
-                    Slider_Value = 2;
-                    break;
-                case exKEY_S3:
-                    Slider_Value = 3;
-                    break;
-                case exKEY_S3|exKEY_S4:
-                    Slider_Value = 4;
-                    break;
-                case exKEY_S4:
-                    Slider_Value = 5;
-                    break;
-                case exKEY_S4|exKEY_S5:
-                    Slider_Value = 6;
-                    break;
-                case exKEY_S5:
-                    Slider_Value = 7;
-                    break;
-                case exKEY_S5|exKEY_S6:
-                    Slider_Value = 8;
-                    break;
-                case exKEY_S6:
-                    Slider_Value = 9;
-                    break;
-                case exKEY_S6|exKEY_S7:
-                    Slider_Value = 9;
-                    break;
-                case exKEY_S7:
-                    Slider_Value = 10;
-                    Start_Timer(ZONE1_BOOST_TIMER + Select_Zone, BOOST_TIMEOUT);
-                    break;
-                default:
-                    break;
-            }
+            case exKEY_WARM:
+                Buzzer_Beep(KEY_BEEP_MS);
+                break;
+            case exKEY_S1:
+                Slider_Value = 0;
+                break;
+            case exKEY_S1|exKEY_S2:
+                Slider_Value = 0;
+                break;
+            case exKEY_S2:
+                Slider_Value = 1;
+                break;
+            case exKEY_S2|exKEY_S3:
+                Slider_Value = 2;
+                break;
+            case exKEY_S3:
+                Slider_Value = 3;
+                break;
+            case exKEY_S3|exKEY_S4:
+                Slider_Value = 4;
+                break;
+            case exKEY_S4:
+                Slider_Value = 5;
+                break;
+            case exKEY_S4|exKEY_S5:
+                Slider_Value = 6;
+                break;
+            case exKEY_S5:
+                Slider_Value = 7;
+                break;
+            case exKEY_S5|exKEY_S6:
+                Slider_Value = 8;
+                break;
+            case exKEY_S6:
+                Slider_Value = 9;
+                break;
+            case exKEY_S6|exKEY_S7:
+                Slider_Value = 9;
+                break;
+            case exKEY_S7:
+                Slider_Value = 10;
+                Start_Timer(ZONE1_BOOST_TIMER + Select_Zone, BOOST_TIMEOUT);
+                break;
+            default:
+                break;
         }
     }
-    // 1 -> bridge
-    // 2 -> slider 7
-    // 4 -> slider 6
-    // 8 -> slider 5
-    // 10 -> slider 4
-    // 20 -> slider 3
-    // 40 -> slider 2
-    // 80 -> slider 1
-    // 100 -> warn
+    //-------------------
+    if(exKey_RightValue)
+    {
+        Flag.Select_Timer_Display = RESET;
+        Select_Zone = ZONE2;
+        Zone_NoPan_Flag[Select_Zone] = RESET;
+        Start_Timer(ZONE1_PAN_TIMER + Select_Zone, PAN_TIMEOUT);
+        switch(exKey_RightValue)
+        {
+            case exKEY_WARM:
+                Buzzer_Beep(KEY_BEEP_MS);
+                break;
+            case exKEY_S1:
+                Slider_Value = 0;
+                break;
+            case exKEY_S1|exKEY_S2:
+                Slider_Value = 0;
+                break;
+            case exKEY_S2:
+                Slider_Value = 1;
+                break;
+            case exKEY_S2|exKEY_S3:
+                Slider_Value = 2;
+                break;
+            case exKEY_S3:
+                Slider_Value = 3;
+                break;
+            case exKEY_S3|exKEY_S4:
+                Slider_Value = 4;
+                break;
+            case exKEY_S4:
+                Slider_Value = 5;
+                break;
+            case exKEY_S4|exKEY_S5:
+                Slider_Value = 6;
+                break;
+            case exKEY_S5:
+                Slider_Value = 7;
+                break;
+            case exKEY_S5|exKEY_S6:
+                Slider_Value = 8;
+                break;
+            case exKEY_S6:
+                Slider_Value = 9;
+                break;
+            case exKEY_S6|exKEY_S7:
+                Slider_Value = 9;
+                break;
+            case exKEY_S7:
+                Slider_Value = 10;
+                Start_Timer(ZONE1_BOOST_TIMER + Select_Zone, BOOST_TIMEOUT);
+                break;
+            default:
+                break;
+        }
+    }
     //-------------------
     if(Key_Value == 0)
     {

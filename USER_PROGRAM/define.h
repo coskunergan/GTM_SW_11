@@ -132,15 +132,15 @@
 #define KEY_SB6			(1UL<<26)
 #define KEY_SB7 		(1UL<<27)
 
-#define exKEY_WARM 		(1UL<<8)
-#define exKEY_S1		(1UL<<7)
-#define exKEY_S2		(1UL<<6)
-#define exKEY_S3		(1UL<<5)
-#define exKEY_S4		(1UL<<4)
-#define exKEY_S5		(1UL<<3)
-#define exKEY_S6	        (1UL<<2)
-#define exKEY_S7 		(1UL<<1)
-#define exKEY_BRIDGE		(1UL<<0)
+#define exKEY_WARM 		(1UL<<0)
+#define exKEY_S1		(1UL<<15)
+#define exKEY_S2		(1UL<<14)
+#define exKEY_S3		(1UL<<13)
+#define exKEY_S4		(1UL<<12)
+#define exKEY_S5		(1UL<<11)
+#define exKEY_S6	        (1UL<<10)
+#define exKEY_S7 		(1UL<<9)
+#define exKEY_BRIDGE		(1UL<<8)
 
 #define disableinterrupt() 	_emi=0
 #define enableinterrupt() 	_emi=1
