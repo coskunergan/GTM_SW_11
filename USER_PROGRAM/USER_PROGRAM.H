@@ -15,11 +15,11 @@
 
 #include  "misratypedef.h"
 
+#include  "define.h"
+
 #include  "management.h"
 
 #include  "power_table.h"
-
-#include  "define.h"
 
 #include  "typedef.h"
 
