@@ -249,7 +249,7 @@ void Clock_Display_SpecVal(void)
                 {
                     i = 0x01;
                     bit_odd_even = 0;
-                    DISPLAY_C_PIN = 0;
+                    DISPLAY_CLOCK_PIN = 0;
                     Delay_Xus(CLOCK_DELAY_TIME);
                 }
                 break;
@@ -266,12 +266,12 @@ void Clock_Display_SpecVal(void)
                 {
                     if(Temp_videoRamOven[0][byte]&i)
                     {
-                        DISPLAY_C_PIN = 1;
+                        DISPLAY_CLOCK_PIN = 1;
                         bit_odd_even++;
                     }
                     else
                     {
-                        DISPLAY_C_PIN = 0;
+                        DISPLAY_CLOCK_PIN = 0;
                     }
                     Delay_Xus(CLOCK_DELAY_TIME);
                 }
@@ -281,11 +281,11 @@ void Clock_Display_SpecVal(void)
                 {
                     if(bit_odd_even % 2)
                     {
-                        DISPLAY_C_PIN = 0;
+                        DISPLAY_CLOCK_PIN = 0;
                     }
                     else                        //???'1'
                     {
-                        DISPLAY_C_PIN = 1;
+                        DISPLAY_CLOCK_PIN = 1;
                     }
                     Delay_Xus(CLOCK_DELAY_TIME);
                 }
@@ -293,7 +293,7 @@ void Clock_Display_SpecVal(void)
                 //----------------------------------------------
                 case 10:
                 {
-                    DISPLAY_C_PIN = 1;
+                    DISPLAY_CLOCK_PIN = 1;
                     Delay_Xus(CLOCK_DELAY_TIME);
                 }
                 break;

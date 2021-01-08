@@ -15,7 +15,7 @@
 //---------------------------
 
 //!!!!!!!!!!!!!!!!!!!!!!!!
-#define TEST_MODE
+//#define TEST_MODE
 //!!!!!!!!!!!!!!!!!!!!!!!!
 
 #define CN4_LED_PWM
@@ -40,10 +40,11 @@
 
 #define IRDA_PIN   _pa1
 
-#define DISPLAY_A_PIN      _pe4
-#define DISPLAY_B_PIN      _pf2
-#define DISPLAY_C_PIN    _pa6
-#define DISPLAY_D_PIN    _pa7
+#define DISPLAY_CLOCK_PIN _pa6 
+#define DISPLAY_A_PIN    _pe4
+#define DISPLAY_B_PIN    _pa6
+#define DISPLAY_C_PIN    _pa7
+#define DISPLAY_D_PIN    _pf2
 //PBS1  PBS17 PBS16 PBS15 PBS14 || PBS13 PBS12 PBS11 PBS10
 //          PB7         PB6            PB5         PB4
 #define BEEP_ON       _pbs11=0;_pbs10=1; // PE4
@@ -78,7 +79,7 @@
 #define KEY_BEEP_MS   		200
 #define START_BEEP_MS   	500
 #define ALARM_BEEP_MS   	500
-#define FAIL_BEEP_MS		200//0
+#define FAIL_BEEP_MS		2000
 #define DEFAULT_TIME_VALUE 	10
 
 #define FULL_SEGMENT_TEST_DELAY         _SEC(1)
@@ -107,40 +108,40 @@
 #define BRIDGE_ACTIVATE_TIMEOUT		_SEC(1)
 #define KEY_POWER_ICON_CHANGE_TIMEOUT   _SEC(5)
 
+#define BAR_SLEEP_TIMEOUT       90 // 45 sec
 #define ALARM_REPEAT_VALUE	30
 
-#define KEY_WARM_A     2
-#define KEY_SA0        3
-#define KEY_SA1        4
-#define KEY_SA3        7
-#define KEY_SA5        8
-#define KEY_SA7        9
-#define KEY_SA9        10
-#define KEY_SAA        11
-#define KEY_WARM_B     12
+#define KEY_WARM_B     2
+#define KEY_SB0        3
+#define KEY_SB1        4
+#define KEY_SB3        7
+#define KEY_SB5        8
+#define KEY_SB7        9
+#define KEY_SB9        10
+#define KEY_SBA        11
+#define KEY_WARM_C     12
 #define KEY_DEC        14
 #define KEY_INC        15
 #define KEY_LOCK       16
 #define KEY_ON_OFF     17
 #define KEY_PAUSE      18
-#define KEY_SB0        19
-#define KEY_SB1        20
-#define KEY_SB3        23
-#define KEY_SB5        24
-#define KEY_SB7        26
-#define KEY_SB9        27
-#define KEY_SBA        28
+#define KEY_SC0        19
+#define KEY_SC1        20
+#define KEY_SC3        23
+#define KEY_SC5        24
+#define KEY_SC7        26
+#define KEY_SC9        27
+#define KEY_SCA        28
 #define KEY_TIMER      29
-#define KEY_VERSION    30
-#define KEY_BRIDGEC    32
-#define KEY_SCA        33
-#define KEY_SC9        34
-#define KEY_SC7        35
-#define KEY_SC5        36
-#define KEY_SC3        37
-#define KEY_SC1        38
-#define KEY_SC0        39
-#define KEY_WARM_C     40
+#define KEY_BRIDGEA    32
+#define KEY_SAA        33
+#define KEY_SA9        34
+#define KEY_SA7        35
+#define KEY_SA5        36
+#define KEY_SA3        37
+#define KEY_SA1        38
+#define KEY_SA0        39
+#define KEY_WARM_A     40
 #define KEY_BRIDGED    41
 #define KEY_SDA        42
 #define KEY_SD9        43
@@ -170,7 +171,8 @@
 #define KEY_SD4        63
 #define KEY_SD6        64
 #define KEY_SD8        65
-#define KEY_FAIL       65
+#define KEY_FAIL       66
+#define KEY_VERSION    67
 #define KEY_IGNORE     0
 
 #define disableinterrupt() 	_emi=0
