@@ -40,7 +40,7 @@
 
 #define IRDA_PIN   _pa1
 
-#define DISPLAY_CLOCK_PIN _pa6 
+#define DISPLAY_CLOCK_PIN _pa6
 #define DISPLAY_A_PIN    _pe4
 #define DISPLAY_B_PIN    _pa6
 #define DISPLAY_C_PIN    _pa7
@@ -85,7 +85,7 @@
 #define FULL_SEGMENT_TEST_DELAY         _SEC(1)
 #define ZONE_STATE_PROCCES_TIMEOUT	_MSEC(100)
 #define UART_PROCCES_TIMEOUT		_MSEC(200)
-#define FAN_PROCCES_TIMEOUT		_SEC(1)
+#define SECOND_PROCCES_TIMEOUT		_SEC(1)
 #define SYSTEM_OFF_TIMEOUT  		_MIN(1)
 #define ALARM_BEEP_TIMEOUT 		_SEC(30)
 #define BOOST_TIMEOUT   		_MIN(5)
@@ -150,24 +150,24 @@
 #define KEY_SD3        46
 #define KEY_SD1        47
 #define KEY_SD0        48
-#define KEY_WARM_D     49 
+#define KEY_WARM_D     49
 
-#define KEY_SA2        50 
+#define KEY_SA2        50
 #define KEY_SA4        51
 #define KEY_SA6        52
 #define KEY_SA8        53
 
-#define KEY_SB2        54 
+#define KEY_SB2        54
 #define KEY_SB4        55
 #define KEY_SB6        56
 #define KEY_SB8        57
 
-#define KEY_SC2        58 
+#define KEY_SC2        58
 #define KEY_SC4        59
 #define KEY_SC6        60
 #define KEY_SC8        61
 
-#define KEY_SD2        62 
+#define KEY_SD2        62
 #define KEY_SD4        63
 #define KEY_SD6        64
 #define KEY_SD8        65

@@ -15,7 +15,7 @@ typedef union
         unsigned System_Locked 	: 1;
         unsigned Show_Version  	: 1;
         unsigned Inflow_Setable : 1;
-        unsigned System_Pause   : 1;        
+        unsigned System_Pause   : 1;
     };
 } Global_Flag_t;
 
@@ -74,6 +74,15 @@ typedef enum
     STEP_9,
     STEP_B
 } Zone_Step_t;
+
+typedef enum
+{
+    NO_WARM = 0,
+    WARM_1,
+    WARM_2,
+    WARM_3,
+    NUMBER_OF_WARM
+} Warm_t;
 
 typedef enum
 {
