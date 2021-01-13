@@ -48,7 +48,7 @@ static const uint8_t TouchKey_Table[] =
     KEY_SC7,        //26
     KEY_SC9,        //27
     KEY_SCA,        //28
-    KEY_TIMER,      //29
+    KEY_IGNORE,     //29
     0,              //30
     0,              //31
     KEY_IGNORE,     //32

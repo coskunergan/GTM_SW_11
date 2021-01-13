@@ -80,7 +80,7 @@
 /*10min*/           _1800W, \
 /*20min*/           _1500W
 
-//  0x80 Sag ust buyun ocak
+//  0x80 Sag alt buyuk ocak 180
 #define POWER_TABLE_ZONE3 	\
 /*0*/                   0,  \
 /*1*/               _100W,  \
@@ -96,7 +96,7 @@
 /*10min*/           _1800W, \
 /*20min*/           _1500W
 
-// 0x00 Sag alt kucuk ocak
+// 0x00 Sag ust kucuk ocak 160
 #define POWER_TABLE_ZONE4 	\
 /*0*/                   0,  \
 /*1*/               _100W,  \

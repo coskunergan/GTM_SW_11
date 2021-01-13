@@ -11,8 +11,8 @@
 
 #include "USER_PROGRAM.H"
 
-#define TX_BUFFER_SIZE  16
-#define RX_BUFFER_SIZE  16
+#define TX_BUFFER_SIZE  24
+#define RX_BUFFER_SIZE  24
 
 typedef union
 {

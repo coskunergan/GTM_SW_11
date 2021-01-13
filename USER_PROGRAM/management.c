@@ -34,8 +34,7 @@ const uint8_t Power_Table_Zone[NUMBER_OF_ZONE][13] =
     {POWER_TABLE_ZONE4}
 };
 //-------------------------------
-uint8_t Receive_Buffer[16];
-uint8_t Receive_Byte;
+uint8_t Receive_Buffer[24];
 //-------------------------------
 uint8_t Version_Show_State;
 uint8_t Timer_Set_Value;
@@ -56,6 +55,8 @@ uint8_t Zone_Dedect_State[NUMBER_OF_ZONE];
 uint8_t Safety_Off_Count;
 uint8_t Opening_Concerto[NUMBER_OF_ZONE];
 uint8_t BarDisplaySeep_Timer[NUMBER_OF_ZONE];
+//-------------------------------
+uint8_t OvenTemperature[NUMBER_OF_ZONE];
 /****************************************************************************/
 /****************************************************************************/
 /****************************************************************************/
@@ -689,26 +690,26 @@ void Send_Command_Uart(void)
 
     uart_buffer[0] = 'T';
     uart_buffer[1] = 'X';
-    uart_buffer[2] = 'A';
+    uart_buffer[2] = 'B';
     uart_buffer[3] = ':';
 
-    //00 -> #_
-    //01 -> ^#
-    //10 -> #^
-    //11 -> _#
+    //00 -> Rigth Up
+    //01 -> Left Up
+    //10 -> Rigth Down
+    //11 -> Left Down
     switch(zone)
     {
         case ZONE1:
-            uart_buffer[4] = 0x40;
-            break;
-        case ZONE2:
             uart_buffer[4] = 0xC0;
             break;
+        case ZONE2:
+            uart_buffer[4] = 0x40;
+            break;
         case ZONE3:
-            uart_buffer[4] = 0x80;
+            uart_buffer[4] = 0x00;
             break;
         case ZONE4:
-            uart_buffer[4] = 0x00;
+            uart_buffer[4] = 0x80;
             break;
         default:
             break;
@@ -806,33 +807,61 @@ void Receive_Packet_Handle(Zone_t zone) // 6 zone ok
 void Procces_Uart_Received(void)
 {
     uint16_t crc;
-    Receive_Byte = Uart_Get_Buffer(Receive_Buffer);
-    if(Receive_Byte == 11)
+    
+    Uart_Get_Buffer(Receive_Buffer);
+
+    if(Receive_Buffer[0] == 'R' && Receive_Buffer[1] == 'X' && Receive_Buffer[3] == ':')
     {
-        crc = Calc_CRC16(Receive_Buffer, 7);
-        if((Receive_Buffer[7] == (uint8_t)(crc >> 8)) && (Receive_Buffer[8] == (uint8_t)(crc)))
+        if(Receive_Buffer[2] == 'A')
         {
-            if(Receive_Buffer[0] == 'R' && Receive_Buffer[1] == 'X' && Receive_Buffer[2] == 'A' && Receive_Buffer[3] == ':')
+            crc = Calc_CRC16(Receive_Buffer, 7);
+            if((Receive_Buffer[7] == (uint8_t)(crc >> 8)) && (Receive_Buffer[8] == (uint8_t)(crc)))
             {
-                //00 -> #_
-                //01 -> ^#
-                //10 -> #^
-                //11 -> _#
+                //00 -> Rigth Up
+                //01 -> Left Up
+                //10 -> Rigth Down
+                //11 -> Left Down
                 switch(Receive_Buffer[4] & 0xC0)
                 {
-                    case 0x40:
+                    case 0xC0:
                         Receive_Packet_Handle(ZONE1);
                         break;
-                    case 0xC0:
+                    case 0x40:
                         Receive_Packet_Handle(ZONE2);
                         break;
-                    case 0x80:
+                    case 0x00:
                         Receive_Packet_Handle(ZONE3);
                         break;
-                    case 0x00:
+                    case 0x80:
                         Receive_Packet_Handle(ZONE4);
                         break;
                 }
+            }
+        }
+        else if(Receive_Buffer[2] == 'B' && Receive_Buffer[14] == '\r' && Receive_Buffer[15] == '\n')
+        {
+            //00 -> Rigth Up
+            //01 -> Left Up
+            //10 -> Rigth Down
+            //11 -> Left Down
+            switch(Receive_Buffer[4] & 0xC0)
+            {
+                case 0xC0:
+                    Receive_Packet_Handle(ZONE1);
+                    OvenTemperature[ZONE1] = Receive_Buffer[7];
+                    break;
+                case 0x40:
+                    Receive_Packet_Handle(ZONE2);
+                    OvenTemperature[ZONE2] = Receive_Buffer[7];
+                    break;
+                case 0x00:
+                    Receive_Packet_Handle(ZONE3);
+                    OvenTemperature[ZONE3] = Receive_Buffer[7];
+                    break;
+                case 0x80:
+                    Receive_Packet_Handle(ZONE4);
+                    OvenTemperature[ZONE4] = Receive_Buffer[7];
+                    break;
             }
         }
     }
@@ -929,6 +958,11 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
         case FAN_PROCCES_TIMER:
             Start_Timer(FAN_PROCCES_TIMER, FAN_PROCCES_TIMEOUT);
             Fan_Procces();
+            //------------ TEST -------------
+            //Display_Show_Char[DISPLAY_TIME_HIGH][0] = Display_Show_Char[DISPLAY_TIME_HIGH][1] = OvenTemperature[ZONE1] / 16;
+            //Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = OvenTemperature[ZONE1] % 16;
+            //Start_Timer(DISPLAY_CLEAR_TIMER, _SEC(2));
+            //------------ TEST -------------
             break;
         case DISPLAY_CLEAR_TIMER:
             break;
@@ -1289,7 +1323,7 @@ void Key_Procces(void)
         //---------- exKey Read ---------
         i2cTouchKey_Read(&temp16_a, &temp16_d);
         temp16 = 1;
-        for(i = 0; i < 16 ; i++)
+        for(i = 0; i < 9 ; i++)
         {
             if(temp16_a & temp16)
             {
