@@ -59,6 +59,7 @@ typedef enum
     __,
     _H,
     _BRIDGE,
+    _WARM,    
     _NULL
 }Character_t;
 

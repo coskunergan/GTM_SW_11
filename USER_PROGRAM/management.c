@@ -416,6 +416,7 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
         Display_Show_Point[zone][0] = Display_Show_Point[zone][1] = RESET;
         Stop_Timer(ZONE1_PAN_TIMER + zone);
         Zone_NoPan_Flag[zone] = RESET;
+        Display_ContrastWrite(zone, 1);
         if(Zone_Errors[zone] == OVERHEAT)
         {
             char1 = char2 = _H;
@@ -523,6 +524,10 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
                 {
                     char1 = char2 = _P;
                 }
+                else if(OvenKeepWarm[zone])
+                {
+                    char1 = char2 = _WARM;
+                }
                 else
                 {
                     char1 = char2 = Zone_Step[zone];
@@ -541,7 +546,17 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
             if(Zone_Errors[zone] == OVERHEAT)
             {
                 char1 = _H;
-                char2 = _NULL;
+#ifdef PAN_DEDECT_ACTIVE
+                if(Zone_Dedect_State[zone])
+                {
+                    Display_ContrastWrite(zone, 10);
+                    char2 = _0;
+                }
+                else
+#endif
+                {
+                    char2 = _NULL;
+                }
             }
             else
             {
@@ -571,6 +586,7 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
             char1 = char2 = _BRIDGE;
             Zone_Step[ZONE2] = Zone_Step[ZONE1];
             Zone_Set_Step[ZONE2] = Zone_Set_Step[ZONE1];
+            OvenKeepWarm[ZONE2] = OvenKeepWarm[ZONE1];
         }
         else if(zone == ZONE1)
         {
@@ -586,6 +602,7 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
             char1 = char2 = _BRIDGE;
             Zone_Step[ZONE3] = Zone_Step[ZONE4];
             Zone_Set_Step[ZONE3] = Zone_Set_Step[ZONE4];
+            OvenKeepWarm[ZONE3] = OvenKeepWarm[ZONE4];
         }
         else if(zone == ZONE4)
         {
@@ -668,7 +685,6 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
                 Display_IconWrite(zone, WARM_MIN_ICON, SET);
                 Display_IconWrite(zone, WARM_MID_ICON, RESET);
                 Display_IconWrite(zone, WARM_MAX_ICON, RESET);
-                char1 = char2 = _NULL;
                 Display_BarWrite(zone, 0);
                 Display_ContrastWrite(zone, 10);
                 break;
@@ -676,7 +692,6 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
                 Display_IconWrite(zone, WARM_MIN_ICON, RESET);
                 Display_IconWrite(zone, WARM_MID_ICON, SET);
                 Display_IconWrite(zone, WARM_MAX_ICON, RESET);
-                char1 = char2 = _NULL;
                 Display_BarWrite(zone, 0);
                 Display_ContrastWrite(zone, 10);
                 break;
@@ -684,7 +699,6 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
                 Display_IconWrite(zone, WARM_MIN_ICON, RESET);
                 Display_IconWrite(zone, WARM_MID_ICON, RESET);
                 Display_IconWrite(zone, WARM_MAX_ICON, SET);
-                char1 = char2 = _NULL;
                 Display_BarWrite(zone, 0);
                 Display_ContrastWrite(zone, 10);
                 break;
@@ -786,6 +800,7 @@ void Receive_Packet_Handle(Zone_t zone) // 6 zone ok
     Zone_Real_Step[zone] = Receive_Buffer[4];
     if(Zone_Real_Step[zone] & 0x37)
     {
+        BarDisplaySeep_Timer[zone] = 0;
         Zone_Dedect_State[zone] = 1;
         Zone_NoPan_Flag[zone] = RESET;
         Start_Timer(ZONE1_PAN_TIMER + zone, PAN_TIMEOUT);
@@ -1327,6 +1342,11 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
                                 (Zone_Dedect_State[(zone * 2) + 1] == 1))
                         {
                             BridgeFlag.Value |= (1 << zone); // releated SET
+                            BarDisplaySeep_Timer[zone] = 0;
+                            OvenKeepWarm[(zone * 2)] = NO_WARM;
+                            OvenKeepWarm[(zone * 2) + 1] = NO_WARM;
+                            Zone_Step[(zone * 2)] = STEP_0;
+                            Zone_Step[(zone * 2) + 1] = STEP_0;
                             Bridge_Activate_State[zone] = 3;
                         }
                         else
@@ -1338,6 +1358,11 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
                                 (Zone_Dedect_State[(zone * 2) + 1] == 0))
                         {
                             BridgeFlag.Value &= ~(1 << zone); // releated RESET
+                            BarDisplaySeep_Timer[zone] = 0;
+                            OvenKeepWarm[(zone * 2)] = NO_WARM;
+                            OvenKeepWarm[(zone * 2) + 1] = NO_WARM;
+                            Zone_Step[(zone * 2)] = STEP_0;
+                            Zone_Step[(zone * 2) + 1] = STEP_0;
                             Bridge_Activate_State[zone] = 0;
                         }
                         break;
@@ -1354,7 +1379,7 @@ void Key_Procces(void)
 {
     uint32_t temp_key_a;
     uint16_t temp16, temp16_a, temp16_d;
-    uint8_t i, j = 0;
+    uint8_t zone, i, j = 0;
 
     if(SCAN_CYCLEF) // 10ms
     {
@@ -1577,6 +1602,10 @@ void Key_Procces(void)
                         Buzzer_Beep(KEY_BEEP_MS);
                         Select_Zone = ZONE_NONE;
                         Flag.System_Pause = SET;
+                        for(zone = 0; zone < NUMBER_OF_BRIDGE; zone++)
+                        {
+                            Bridge_Activate_State[zone] = 0;
+                        }
                         break;
                     case KEY_DEC:
                         Buzzer_Beep(KEY_BEEP_MS);
@@ -1647,7 +1676,7 @@ void Key_Procces(void)
         {
             Start_Timer(MENU_TIMEOUT_TIMER, MENU_TIMEOUT); // for key sync.
             Slider_Value = 0;
-            Select_Zone = ZONE_NONE;
+            //Select_Zone = ZONE_NONE;
             switch(Key_Value)
             {
                 case KEY_SA0:

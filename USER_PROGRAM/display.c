@@ -46,6 +46,7 @@ const uint8_t Display_Char_Table[] =
     (dbit(seg_d)),// _
     (dbit(seg_b) | dbit(seg_c) | dbit(seg_e) | dbit(seg_f) | dbit(seg_g)), // H
     (dbit(seg_a) | dbit(seg_b) | dbit(seg_c) | dbit(seg_e) | dbit(seg_f)), // Bridge
+    (dbit(seg_c) | dbit(seg_d) | dbit(seg_e)), // WARM u
     0  // ' ' off
 };
 const uint8_t Bar_Display_Table[11][2] =
