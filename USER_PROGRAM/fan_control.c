@@ -11,6 +11,7 @@
 extern Zone_Error_t Zone_Errors[];
 extern Zone_Step_t Zone_Step[];
 extern uint8_t Zone_Dedect_State[];
+extern Global_Flag_t Flag;
 
 static volatile uint8_t Pwm_Counter = 0;
 static volatile uint8_t Pwm_Value[FAN_COUNT] = {0};
@@ -87,15 +88,15 @@ void Add_Fan_Totalizer(Zone_t zoneX, Zone_t zoneY, Fan_t FanX)
     {
         if((Zone_Errors[zoneX] | Zone_Errors[zoneY]) & (OVERHEAT | EX_OVERHEAT | IGBT_OVERHEAT))
         {
-            Fan_Coff[FanX] = 5;
+            Fan_Coff[FanX] = 15;
         }
         else if(last_cooling[FanX] == 0 && Fan_Coff[FanX])
         {
             last_cooling[FanX] = 1;
-            Fan_Coff[FanX] = 5;
+            Fan_Coff[FanX] = 15;
         }
     }
-    else if(Zone_Dedect_State[zoneX] | Zone_Dedect_State[zoneY])
+    else if((Zone_Dedect_State[zoneX] | Zone_Dedect_State[zoneY]) && (Flag.System_Pause == RESET))
     {
         last_cooling[FanX] = 0;
         Fan_Coff[FanX] += value;
@@ -115,29 +116,24 @@ void Fan_Procces(void)
         {
             Fan_Coff[i] = 80;
         }
-        if(Fan_Coff[i] == 0)
-        {
-            FanSpeed_Control(FAN_OFF, i);
-        }
-        else if(Fan_Coff[i] <= 10)
+        //------------------
+        Pwm_Value[i] = (Fan_Coff[i] >> 3);
+        //------------------        
+        if((Fan_Coff[i] >= 8) && (Fan_Coff[i] <= 16))
         {
             Fan_Coff[i] -= 1;
-            FanSpeed_Control(FAN_SILENCE, i);
         }
-        else if((Fan_Coff[i] > 10) && (Fan_Coff[i] <= 30))
+        else if((Fan_Coff[i] > 16) && (Fan_Coff[i] <= 32))
         {
             Fan_Coff[i] -= 2;
-            FanSpeed_Control(FAN_LOW, i);
         }
-        else if((Fan_Coff[i] > 30) && (Fan_Coff[i] <= 35))
-        {
-            Fan_Coff[i] -= 3;
-            FanSpeed_Control(FAN_MID, i);
-        }
-        else if((Fan_Coff[i] > 35) && (Fan_Coff[i] <= 80))
+        else if((Fan_Coff[i] > 32) && (Fan_Coff[i] <= 48))
         {
             Fan_Coff[i] -= 4;
-            FanSpeed_Control(FAN_MAX, i);
+        }
+        else if((Fan_Coff[i] > 48) && (Fan_Coff[i] <= 80))
+        {
+            Fan_Coff[i] -= 8;
         }
     }
     //-----------------------

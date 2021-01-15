@@ -35,8 +35,8 @@ void USER_PROGRAM_INITIAL(void)
 //--------------- 1 mSec Timer Config --------------
     _stmc0  = 0xBF;
     _stmc1  = 0xC1;
-    _stmal  =   312 % 256; //  1KHz
-    _stmah  =   312 / 256;
+    _stmal  =   217 % 256; //  1KHz
+    _stmah  =   217 / 256;
     _stmrp  =   0;
     _stmpe  =   0;
     _stmpf  =   0;

@@ -25,7 +25,7 @@ FlagStatus_t Display_Show_Point[NUMBEROFDISPLAY][2];
 FlagStatus_t Display_Timer_Icon_Point[NUMBER_OF_ZONE][2];
 //-------------------------------
 const uint16_t Power_Table_Region[NUMBER_OF_REGION] = {POWER_TABLE_REGION};
-uint8_t Power_Table_Bridge[13] = {POWER_TABLE_BRIDGE};
+const uint8_t Power_Table_Bridge[13] = {POWER_TABLE_BRIDGE};
 const uint8_t Power_Table_Zone[NUMBER_OF_ZONE][13] =
 {
     {POWER_TABLE_ZONE1},
@@ -47,14 +47,14 @@ uint16_t Region_Power[NUMBER_OF_REGION];
 uint8_t Zone_Real_Step[NUMBER_OF_ZONE];
 uint8_t Zone_Set_Step[NUMBER_OF_ZONE];
 uint8_t Zone_Reduction[NUMBER_OF_ZONE];
+uint8_t Zone_Dedect_State[NUMBER_OF_ZONE];
+uint8_t Opening_Concerto[NUMBER_OF_ZONE];
+uint8_t BarDisplaySeep_Timer[NUMBER_OF_ZONE];
 //-------------------------------
 Bridge_Flag_t BridgeFlag;
 uint8_t Bridge_Activate_State[NUMBER_OF_BRIDGE];
-uint8_t Zone_Dedect_State[NUMBER_OF_ZONE];
 //-------------------------------
 uint8_t Safety_Off_Count;
-uint8_t Opening_Concerto[NUMBER_OF_ZONE];
-uint8_t BarDisplaySeep_Timer[NUMBER_OF_ZONE];
 //-------------------------------
 uint8_t OvenTemperature[NUMBER_OF_ZONE];
 Warm_t OvenKeepWarm[NUMBER_OF_ZONE];
@@ -796,12 +796,14 @@ void Send_Command_Uart(void)
 /****************************************************************************/
 void Receive_Packet_Handle(Zone_t zone) // 6 zone ok
 {
+    static uint8_t dedect_stabil_count[NUMBER_OF_ZONE];
     Start_Timer(ZONE1_COMMUNICATIN_TIMER + zone, ZONE_COMMUNICATIN_TIMEOUT);
     Zone_Real_Step[zone] = Receive_Buffer[4];
     if(Zone_Real_Step[zone] & 0x37)
     {
         BarDisplaySeep_Timer[zone] = 0;
         Zone_Dedect_State[zone] = 1;
+        dedect_stabil_count[zone] = 3;
         Zone_NoPan_Flag[zone] = RESET;
         Start_Timer(ZONE1_PAN_TIMER + zone, PAN_TIMEOUT);
 #ifdef BRIDGE_AB_ACTIVE
@@ -826,9 +828,16 @@ void Receive_Packet_Handle(Zone_t zone) // 6 zone ok
         }
 #endif
     }
-    else
+    else if(Flag.System_Pause == RESET)
     {
-        Zone_Dedect_State[zone] = 0;
+        if(dedect_stabil_count[zone] == 0)
+        {
+            Zone_Dedect_State[zone] = 0;
+        }
+        else
+        {
+            dedect_stabil_count[zone]--;
+        }
     }
     Zone_Errors[zone] = NO_ERROR;
     if(Zone_Real_Step[zone] & 0x08) // Warning Heat
@@ -945,7 +954,7 @@ DEFINE_ISR(TIMER_ISR, 0x18)   // 1mSec 6 zone ok
 /****************************************************************************/
 void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
 {
-    uint8_t zone, step;
+    uint8_t zone, step, i, j;
     switch(timer_id)
     {
             case_group(BOOST_TIMER):
@@ -961,6 +970,7 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             {
                 Zone_Step[timer_id - ZONE1_PAN_TIMER] = STEP_0;
                 OvenKeepWarm[timer_id - ZONE1_PAN_TIMER] = NO_WARM;
+                Stop_Timer(ZONE1_ALARM_TIMER + (timer_id - ZONE1_PAN_TIMER));
             }
             else
             {
@@ -1088,12 +1098,36 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             if(Key_Value == KEY_BRIDGEA)
             {
                 Buzzer_Beep(KEY_BEEP_MS);
-                BridgeFlag.AB = !BridgeFlag.AB;
+                Zone_Step[ZONE1] = STEP_0;
+                Zone_Step[ZONE2] = STEP_0;
+                if(BridgeFlag.AB)
+                {
+                    BridgeFlag.AB = RESET;
+                    Bridge_Activate_State[0] = 0;
+                }
+                else
+                {
+                    BridgeFlag.AB = SET;
+                    Bridge_Activate_State[0] = 3;
+                    Start_Timer(BRIDGE_ACTIVATE_TIMER, _SEC(15)); // ignore 15 second
+                }
             }
             if(Key_Value == KEY_BRIDGED)
             {
                 Buzzer_Beep(KEY_BEEP_MS);
-                BridgeFlag.CD = !BridgeFlag.CD;
+                Zone_Step[ZONE3] = STEP_0;
+                Zone_Step[ZONE4] = STEP_0;
+                if(BridgeFlag.CD)
+                {
+                    BridgeFlag.CD = RESET;
+                    Bridge_Activate_State[1] = 0;
+                }
+                else
+                {
+                    BridgeFlag.CD = SET;
+                    Bridge_Activate_State[1] = 3;
+                    Start_Timer(BRIDGE_ACTIVATE_TIMER, _SEC(15)); // ignore 15 second
+                }
             }
             break;
         case MULTI_KEY_PRESS_TIMER:
@@ -1321,32 +1355,35 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             Start_Timer(BRIDGE_ACTIVATE_TIMER, BRIDGE_ACTIVATE_TIMEOUT);
             for(zone = 0; zone < NUMBER_OF_BRIDGE; zone++)
             {
+                i = (zone * 2);
+                j = i + 1;
                 switch(Bridge_Activate_State[zone])
                 {
                     case 0:
-                        if((Zone_Dedect_State[zone * 2] == 0) &&
-                                (Zone_Dedect_State[(zone * 2) + 1] == 0))
+                        if((Zone_Dedect_State[i] == 0) &&
+                                (Zone_Dedect_State[j] == 0))
                         {
                             Bridge_Activate_State[zone] = 1;
                         }
                         break;
                     case 1:
-                        if((Zone_Dedect_State[zone * 2] == 1) ||
-                                (Zone_Dedect_State[(zone * 2) + 1] == 1))
+                        if((Zone_Dedect_State[i] == 1) ||
+                                (Zone_Dedect_State[j] == 1))
                         {
                             Bridge_Activate_State[zone] = 2;
                         }
                         break;
                     case 2:
-                        if((Zone_Dedect_State[zone * 2] == 1) &&
-                                (Zone_Dedect_State[(zone * 2) + 1] == 1))
+                        if((Zone_Dedect_State[i] == 1) &&
+                                (Zone_Dedect_State[j] == 1))
                         {
                             BridgeFlag.Value |= (1 << zone); // releated SET
-                            BarDisplaySeep_Timer[zone] = 0;
-                            OvenKeepWarm[(zone * 2)] = NO_WARM;
-                            OvenKeepWarm[(zone * 2) + 1] = NO_WARM;
-                            Zone_Step[(zone * 2)] = STEP_0;
-                            Zone_Step[(zone * 2) + 1] = STEP_0;
+                            BarDisplaySeep_Timer[i] = 0;
+                            BarDisplaySeep_Timer[j] = 0;
+                            OvenKeepWarm[i] = NO_WARM;
+                            OvenKeepWarm[j] = NO_WARM;
+                            Zone_Step[i] = STEP_0;
+                            Zone_Step[j] = STEP_0;
                             Bridge_Activate_State[zone] = 3;
                         }
                         else
@@ -1354,15 +1391,16 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
                             Bridge_Activate_State[zone] = 0;
                         }
                     case 3:
-                        if((Zone_Dedect_State[zone * 2] == 0) ||
-                                (Zone_Dedect_State[(zone * 2) + 1] == 0))
+                        if((Zone_Dedect_State[i] == 0) ||
+                                (Zone_Dedect_State[j] == 0))
                         {
                             BridgeFlag.Value &= ~(1 << zone); // releated RESET
-                            BarDisplaySeep_Timer[zone] = 0;
-                            OvenKeepWarm[(zone * 2)] = NO_WARM;
-                            OvenKeepWarm[(zone * 2) + 1] = NO_WARM;
-                            Zone_Step[(zone * 2)] = STEP_0;
-                            Zone_Step[(zone * 2) + 1] = STEP_0;
+                            BarDisplaySeep_Timer[i] = 0;
+                            BarDisplaySeep_Timer[j] = 0;
+                            OvenKeepWarm[i] = NO_WARM;
+                            OvenKeepWarm[j] = NO_WARM;
+                            Zone_Step[i] = STEP_0;
+                            Zone_Step[j] = STEP_0;
                             Bridge_Activate_State[zone] = 0;
                         }
                         break;
@@ -1379,7 +1417,7 @@ void Key_Procces(void)
 {
     uint32_t temp_key_a;
     uint16_t temp16, temp16_a, temp16_d;
-    uint8_t zone, i, j = 0;
+    uint8_t i, j = 0;
 
     if(SCAN_CYCLEF) // 10ms
     {
@@ -1541,6 +1579,7 @@ void Key_Procces(void)
                         Buzzer_Beep(KEY_BEEP_MS);
                         Select_Zone = ZONE_NONE;
                         Flag.System_Pause = RESET;
+                        Start_Timer(BRIDGE_ACTIVATE_TIMER, _SEC(5)); // ignore 5 second
                         break;
                     default:
                         break;
@@ -1558,41 +1597,59 @@ void Key_Procces(void)
                         Buzzer_Beep(KEY_BEEP_MS);
                         Select_Zone = ZONE_NONE;
                         OvenKeepWarm[ZONE1]++;
+                        Zone_Step[ZONE1] = STEP_0;
+                        BarDisplaySeep_Timer[ZONE1]=0;
                         if(OvenKeepWarm[ZONE1] == NUMBER_OF_WARM)
                         {
-                            Zone_Step[ZONE1] = STEP_0;
                             OvenKeepWarm[ZONE1] = NO_WARM;
                         }
+                        KeepWarm_Procces();
                         break;
                     case KEY_WARM_B:
                         Buzzer_Beep(KEY_BEEP_MS);
                         Select_Zone = ZONE_NONE;
                         OvenKeepWarm[ZONE2]++;
+                        Zone_Step[ZONE2] = STEP_0;
+                        BarDisplaySeep_Timer[ZONE2]=0;
                         if(OvenKeepWarm[ZONE2] == NUMBER_OF_WARM)
                         {
-                            Zone_Step[ZONE2] = STEP_0;
                             OvenKeepWarm[ZONE2] = NO_WARM;
                         }
+                        if(BridgeFlag.AB == SET)
+                        {
+                            Zone_Step[ZONE1] = STEP_0;
+                            OvenKeepWarm[ZONE1] = OvenKeepWarm[ZONE2];
+                        }
+                        KeepWarm_Procces();
                         break;
                     case KEY_WARM_C:
                         Buzzer_Beep(KEY_BEEP_MS);
                         Select_Zone = ZONE_NONE;
                         OvenKeepWarm[ZONE3]++;
+                        BarDisplaySeep_Timer[ZONE3]=0;
+                        Zone_Step[ZONE3] = STEP_0;
                         if(OvenKeepWarm[ZONE3] == NUMBER_OF_WARM)
                         {
-                            Zone_Step[ZONE3] = STEP_0;
                             OvenKeepWarm[ZONE3] = NO_WARM;
                         }
+                        if(BridgeFlag.CD == SET)
+                        {
+                            Zone_Step[ZONE4] = STEP_0;
+                            OvenKeepWarm[ZONE4] = OvenKeepWarm[ZONE3];
+                        }
+                        KeepWarm_Procces();
                         break;
                     case KEY_WARM_D:
                         Buzzer_Beep(KEY_BEEP_MS);
                         Select_Zone = ZONE_NONE;
                         OvenKeepWarm[ZONE4]++;
+                        Zone_Step[ZONE4] = STEP_0;
+                        BarDisplaySeep_Timer[ZONE4]=0;
                         if(OvenKeepWarm[ZONE4] == NUMBER_OF_WARM)
                         {
-                            Zone_Step[ZONE4] = STEP_0;
                             OvenKeepWarm[ZONE4] = NO_WARM;
                         }
+                        KeepWarm_Procces();
                         break;
                     case KEY_LOCK:
                         Buzzer_Beep(KEY_BEEP_MS);
@@ -1602,10 +1659,6 @@ void Key_Procces(void)
                         Buzzer_Beep(KEY_BEEP_MS);
                         Select_Zone = ZONE_NONE;
                         Flag.System_Pause = SET;
-                        for(zone = 0; zone < NUMBER_OF_BRIDGE; zone++)
-                        {
-                            Bridge_Activate_State[zone] = 0;
-                        }
                         break;
                     case KEY_DEC:
                         Buzzer_Beep(KEY_BEEP_MS);
