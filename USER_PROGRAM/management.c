@@ -735,6 +735,7 @@ void Send_Command_Uart(void)
     static uint8_t zone = 0;
     uint8_t uart_buffer[9];
     uint16_t crc;
+    static uint8_t sweden_case_timer[NUMBER_OF_ZONE] = {0,0,0,0};
 
     if(zone > (NUMBER_OF_ZONE - 1))
     {
@@ -778,7 +779,29 @@ void Send_Command_Uart(void)
         else
 #endif
         {
-            uart_buffer[4] |= Zone_Set_Step[zone];
+            if(Zone_Set_Step[zone] == _600W)
+            {
+                sweden_case_timer[zone]++;
+                switch(sweden_case_timer[zone])
+                {
+                    case 0:
+                    case 1:
+                    case 2:
+                    case 3:
+                    case 4:
+                        uart_buffer[4] |= _1500W;
+                        break;
+                    case 5:
+                        sweden_case_timer[zone] = 0;
+                        break;
+                    default:
+                        break;
+                }
+            }
+            else
+            {
+                uart_buffer[4] |= Zone_Set_Step[zone];
+            }
         }
     }
     crc = Calc_CRC16(uart_buffer, 5);
@@ -1598,7 +1621,7 @@ void Key_Procces(void)
                         Select_Zone = ZONE_NONE;
                         OvenKeepWarm[ZONE1]++;
                         Zone_Step[ZONE1] = STEP_0;
-                        BarDisplaySeep_Timer[ZONE1]=0;
+                        BarDisplaySeep_Timer[ZONE1] = 0;
                         if(OvenKeepWarm[ZONE1] == NUMBER_OF_WARM)
                         {
                             OvenKeepWarm[ZONE1] = NO_WARM;
@@ -1610,7 +1633,7 @@ void Key_Procces(void)
                         Select_Zone = ZONE_NONE;
                         OvenKeepWarm[ZONE2]++;
                         Zone_Step[ZONE2] = STEP_0;
-                        BarDisplaySeep_Timer[ZONE2]=0;
+                        BarDisplaySeep_Timer[ZONE2] = 0;
                         if(OvenKeepWarm[ZONE2] == NUMBER_OF_WARM)
                         {
                             OvenKeepWarm[ZONE2] = NO_WARM;
@@ -1626,7 +1649,7 @@ void Key_Procces(void)
                         Buzzer_Beep(KEY_BEEP_MS);
                         Select_Zone = ZONE_NONE;
                         OvenKeepWarm[ZONE3]++;
-                        BarDisplaySeep_Timer[ZONE3]=0;
+                        BarDisplaySeep_Timer[ZONE3] = 0;
                         Zone_Step[ZONE3] = STEP_0;
                         if(OvenKeepWarm[ZONE3] == NUMBER_OF_WARM)
                         {
@@ -1644,7 +1667,7 @@ void Key_Procces(void)
                         Select_Zone = ZONE_NONE;
                         OvenKeepWarm[ZONE4]++;
                         Zone_Step[ZONE4] = STEP_0;
-                        BarDisplaySeep_Timer[ZONE4]=0;
+                        BarDisplaySeep_Timer[ZONE4] = 0;
                         if(OvenKeepWarm[ZONE4] == NUMBER_OF_WARM)
                         {
                             OvenKeepWarm[ZONE4] = NO_WARM;
