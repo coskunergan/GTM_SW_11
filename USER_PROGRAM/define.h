@@ -24,7 +24,7 @@
 #define BRIDGE_CD_ACTIVE
 //#define BRIDGE_EF_ACTIVE  // only 6 zone future
 
-#define IRDA_CONTROL_ACTIVE
+//#define IRDA_CONTROL_ACTIVE
 #define PAN_DEDECT_ACTIVE
 
 //---------------------------

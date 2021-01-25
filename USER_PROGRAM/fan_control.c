@@ -96,11 +96,19 @@ void Add_Fan_Totalizer(Zone_t zoneX, Zone_t zoneY, Fan_t FanX)
             Fan_Coff[FanX] = 15;
         }
     }
+#ifdef PAN_DEDECT_ACTIVE
     else if((Zone_Dedect_State[zoneX] | Zone_Dedect_State[zoneY]) && (Flag.System_Pause == RESET))
     {
         last_cooling[FanX] = 0;
         Fan_Coff[FanX] += value;
     }
+#else
+    else if(Flag.System_Pause == RESET)
+    {
+        last_cooling[FanX] = 0;
+        Fan_Coff[FanX] += value;
+    }
+#endif
 }
 /****************************************************************************/
 void Fan_Procces(void)
@@ -118,7 +126,7 @@ void Fan_Procces(void)
         }
         //------------------
         Pwm_Value[i] = (Fan_Coff[i] >> 3);
-        //------------------        
+        //------------------
         if((Fan_Coff[i] >= 8) && (Fan_Coff[i] <= 16))
         {
             Fan_Coff[i] -= 1;
