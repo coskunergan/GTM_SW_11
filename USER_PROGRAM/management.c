@@ -1491,16 +1491,16 @@ void Key_Procces(void)
         {
             switch(Key_Value)
             {
-                case KEY_SA3:
+                case KEY_SA1:
                     Key_Value = KEY_SA2;
                     break;
-                case KEY_SA5:
+                case KEY_SA3:
                     Key_Value = KEY_SA4;
                     break;
-                case KEY_SA7:
+                case KEY_SA5:
                     Key_Value = KEY_SA6;
                     break;
-                case KEY_SA9:
+                case KEY_SA7:
                     Key_Value = KEY_SA8;
                     break;
                 case KEY_SB3:
@@ -1515,16 +1515,16 @@ void Key_Procces(void)
                 case KEY_SB9:
                     Key_Value = KEY_SB8;
                     break;
-                case KEY_SC1:
+                case KEY_SC3:
                     Key_Value = KEY_SC2;
                     break;
-                case KEY_SC3:
+                case KEY_SC5:
                     Key_Value = KEY_SC4;
                     break;
-                case KEY_SC5:
+                case KEY_SC7:
                     Key_Value = KEY_SC6;
                     break;
-                case KEY_SC7:
+                case KEY_SC9:
                     Key_Value = KEY_SC8;
                     break;
                 case KEY_SD1:
