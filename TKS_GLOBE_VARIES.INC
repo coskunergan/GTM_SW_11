@@ -82,40 +82,40 @@ ENDIF
 
 
 ;-Key threshold define
-#define Key1Threshold           15     ;suggestion range 10 ~ 64  10~40
-#define Key2Threshold           15
-#define Key3Threshold           15
-#define Key4Threshold           15
+#define Key1Threshold           13     ;suggestion range 10 ~ 64  10~40
+#define Key2Threshold           13
+#define Key3Threshold           13
+#define Key4Threshold           13
 ;--
-#define Key5Threshold           15
-#define Key6Threshold           15
-#define Key7Threshold           15
-#define Key8Threshold           15
+#define Key5Threshold           13
+#define Key6Threshold           13
+#define Key7Threshold           13
+#define Key8Threshold           13
 ;--
-#define Key9Threshold           15
-#define Key10Threshold          15
-#define Key11Threshold          15
-#define Key12Threshold          15
+#define Key9Threshold           13
+#define Key10Threshold          13
+#define Key11Threshold          13
+#define Key12Threshold          13
 ;--
-#define Key13Threshold          15
-#define Key14Threshold          15
-#define Key15Threshold          15
-#define Key16Threshold          15
+#define Key13Threshold          13
+#define Key14Threshold          13
+#define Key15Threshold          13
+#define Key16Threshold          13
 ;--
-#define Key17Threshold          15
-#define Key18Threshold          15
-#define Key19Threshold          15
-#define Key20Threshold          15
+#define Key17Threshold          13
+#define Key18Threshold          13
+#define Key19Threshold          13
+#define Key20Threshold          13
 ;--
-#define Key21Threshold          15
-#define Key22Threshold          15
-#define Key23Threshold          15
-#define Key24Threshold          15
+#define Key21Threshold          13
+#define Key22Threshold          13
+#define Key23Threshold          13
+#define Key24Threshold          13
 ;--
-#define Key25Threshold          15
-#define Key26Threshold          15
-#define Key27Threshold          15
-#define Key28Threshold          15
+#define Key25Threshold          13
+#define Key26Threshold          13
+#define Key27Threshold          13
+#define Key28Threshold          13
 
 
 

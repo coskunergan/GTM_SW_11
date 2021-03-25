@@ -10,12 +10,12 @@
 
 #define     SDA_L               _pb0
 #define     SCL_L               _pb1
-#define     SDA_L_INPUT()       _pbc0=1
+#define     SDA_L_INPUT()       _pbc0=1;_pbpu0=1
 #define     SDA_L_OUTPUT()      _pbc0=0
 
 #define     SDA_R               _pf5
 #define     SCL_R               _pf3
-#define     SDA_R_INPUT()       _pfc5=1
+#define     SDA_R_INPUT()       _pfc5=1;_pfpu5=1
 #define     SDA_R_OUTPUT()      _pfc5=0
 
 #define     COMMON_SDA           SDA_R=SDA_L
@@ -93,7 +93,7 @@ void i2cTouchKey_Write(unsigned char write_byte)
     COMMON_SDA_INPUT();
 }
 /****************************************************************************/
-void i2cTouchKey_Read(uint16_t *left_val, uint16_t *right_val)
+bool i2cTouchKey_Read(uint16_t *left_val, uint16_t *right_val)
 {
     uint8_t  addr = CON_ADDR;
     uint8_t  bitnum, tempR, tempL;
@@ -133,7 +133,7 @@ void i2cTouchKey_Read(uint16_t *left_val, uint16_t *right_val)
     DelayI2C();
     if(SDA_R || SDA_L)
     {
-        return;
+        return FALSE;
     }
     DelayI2C();
     COMMON_SCL = 0;
@@ -184,6 +184,8 @@ void i2cTouchKey_Read(uint16_t *left_val, uint16_t *right_val)
     }
     *left_val |= ((uint16_t)tempL << 8);
     *right_val |= ((uint16_t)tempR << 8);
+    
+    return TRUE;
 }
 /****************************************************************************/
 /****************************************************************************/

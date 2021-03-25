@@ -7,7 +7,7 @@
  *  Author: Coskun ERGAN
  */
 
-#define SOFTWARE_VERSION  10
+#define SOFTWARE_VERSION  12
 #define HARDWARE_VERSION  10
 
 //---------------------------

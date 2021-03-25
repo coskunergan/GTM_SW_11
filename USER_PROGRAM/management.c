@@ -56,6 +56,7 @@ uint8_t Safety_Off_Count;
 //-------------------------------
 uint8_t OvenTemperature[NUMBER_OF_ZONE];
 Warm_t OvenKeepWarm[NUMBER_OF_ZONE];
+uint8_t Test_Mode_Timer;
 /****************************************************************************/
 /****************************************************************************/
 /****************************************************************************/
@@ -119,6 +120,7 @@ void System_Shutdown(void) // 6 zone ok
     Stop_Timer(KEY_LONG_PRESS_TIMER);
     BACKLIGHT_LEDS_OFF();
     i2cTouchKey_Write(TOUCH_BACKLIGHT_OFF);
+    i2cTouchKey_Write(TOUCH_BACKLIGHT_OFF);
 }
 /****************************************************************************/
 void System_Start(void) // 6 zone ok
@@ -147,6 +149,7 @@ void System_Start(void) // 6 zone ok
     }
     Start_Timer(BRIDGE_ACTIVATE_TIMER, _SEC(10));
     BACKLIGHT_LEDS_ON();
+    i2cTouchKey_Write(TOUCH_BACKLIGHT_ON);
     i2cTouchKey_Write(TOUCH_BACKLIGHT_ON);
 }
 /****************************************************************************/
@@ -783,7 +786,25 @@ void Send_Command_Uart(void)
         else
 #endif
         {
-            if(Zone_Set_Step[zone] == _600W)
+            if(Zone_Set_Step[zone] == _350W)
+            {
+                sweden_case_timer[zone]++;
+                switch(sweden_case_timer[zone])
+                {
+                    case 0:
+                    case 1:
+                    case 2:
+                    case 3:
+                        uart_buffer[4] |= _1300W;
+                        break;
+                    case 4:
+                        sweden_case_timer[zone] = 0;
+                        break;
+                    default:
+                        break;
+                }
+            }
+            else if(Zone_Set_Step[zone] == _600W)
             {
                 sweden_case_timer[zone]++;
                 switch(sweden_case_timer[zone])
@@ -801,7 +822,7 @@ void Send_Command_Uart(void)
                     default:
                         break;
                 }
-            }
+            }            
             else
             {
                 uart_buffer[4] |= Zone_Set_Step[zone];
@@ -1063,9 +1084,13 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             Fan_Procces();
             KeepWarm_Procces();
             //------------ TEST -------------
-            //Display_Show_Char[DISPLAY_TIME_HIGH][0] = Display_Show_Char[DISPLAY_TIME_HIGH][1] = OvenTemperature[ZONE1] / 16;
-            //Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = OvenTemperature[ZONE1] % 16;
-            //Start_Timer(DISPLAY_CLEAR_TIMER, _SEC(2));
+            if(Test_Mode_Timer)
+            {
+            	Test_Mode_Timer--;
+            	Display_Show_Char[DISPLAY_TIME_HIGH][0] = Display_Show_Char[DISPLAY_TIME_HIGH][1] = Key_Value / 16;
+            	Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = Key_Value % 16;            
+            	Start_Timer(DISPLAY_CLEAR_TIMER, _SEC(2));
+            }
             //------------ TEST -------------
             break;
         case DISPLAY_CLEAR_TIMER:
@@ -1162,15 +1187,18 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             break;
         case MULTI_KEY_PRESS_TIMER:
             System_Shutdown();
-            Display_Show_Char[DISPLAY_TIME_HIGH][0] = _E;
-            Display_Show_Point[DISPLAY_TIME_HIGH][0] = RESET;
-            Display_Show_Char[DISPLAY_TIME_LOW][0] = _R;
-            Display_Show_Point[DISPLAY_TIME_LOW][0] = RESET;
-            Display_Show_Char[DISPLAY_TIME_HIGH][1] = _0;
-            Display_Show_Point[DISPLAY_TIME_HIGH][1] = RESET;
-            Display_Show_Char[DISPLAY_TIME_LOW][1] = _3;
-            Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
-            Start_Timer(DISPLAY_CLEAR_TIMER, _SEC(2));
+            if(Test_Mode_Timer == 0)
+            {
+	            Display_Show_Char[DISPLAY_TIME_HIGH][0] = _E;
+	            Display_Show_Point[DISPLAY_TIME_HIGH][0] = RESET;
+	            Display_Show_Char[DISPLAY_TIME_LOW][0] = _R;
+	            Display_Show_Point[DISPLAY_TIME_LOW][0] = RESET;
+	            Display_Show_Char[DISPLAY_TIME_HIGH][1] = _0;
+	            Display_Show_Point[DISPLAY_TIME_HIGH][1] = RESET;
+	            Display_Show_Char[DISPLAY_TIME_LOW][1] = _3;
+	            Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
+	            Start_Timer(DISPLAY_CLEAR_TIMER, _SEC(2));
+    		}
             Start_Timer(MULTI_KEY_PRESS_TIMER, _MSEC(300));// buzzer period
             Buzzer_Beep(KEY_BEEP_MS);
             break;
@@ -1216,7 +1244,7 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
                 {
                     case 0:
                     case 1:
-                        Buzzer_Beep(KEY_BEEP_MS);
+                        Buzzer_Beep(KEY_BEEP_MS);                        
                         Display_Show_Char[DISPLAY_TIME_HIGH][0] = Display_Show_Char[DISPLAY_TIME_HIGH][1] = _5;
                         Display_Show_Point[DISPLAY_TIME_HIGH][0] = Display_Show_Point[DISPLAY_TIME_HIGH][1] = RESET;
                         Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = _R;
@@ -1242,6 +1270,7 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
                         Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = (HARDWARE_VERSION % 10);
                         Display_Show_Point[DISPLAY_TIME_LOW][0] = Display_Show_Point[DISPLAY_TIME_LOW][1] = RESET;
                         Stop_Timer(FAST_KEY_TIMER);
+                        Test_Mode_Timer =60;
                         break;
                 }
             }
@@ -1462,21 +1491,34 @@ void Key_Procces(void)
         Key_Value = 0;
         j = 0;
         //---------- exKey Read ---------
-        i2cTouchKey_Read(&temp16_a, &temp16_d);
-        temp16 = 1;
-        for(i = 0; i < 9 ; i++)
+        if(System == SYSTEM_ON)
         {
-            if(temp16_a & temp16)
-            {
-                Key_Value = TouchKey_Table[i + KEY_BRIDGEA];
-                j++;
-            }
-            if(temp16_d & temp16)
-            {
-                Key_Value = TouchKey_Table[i + KEY_BRIDGED];
-                j++;
-            }
-            temp16 <<= 1;
+	        if(i2cTouchKey_Read(&temp16_a, &temp16_d))
+	        {
+	            temp16 = 1;
+	            for(i = 0; i < 9 ; i++)
+	            {
+	                if(temp16_a & temp16)
+	                {
+	                    Key_Value = TouchKey_Table[i + KEY_BRIDGEA];
+	                    j++;
+	                }
+	                if(temp16_d & temp16)
+	                {
+	                    Key_Value = TouchKey_Table[i + KEY_BRIDGED];
+	                    j++;
+	                }
+	                temp16 <<= 1;
+	            }
+	        }
+	        else
+	        {
+	            temp16_a = temp16_d = 0;
+	        }        
+    	}
+        else
+        {
+            temp16_a = temp16_d = 0;
         }
         //--------------------------------
         for(i = 0; i < 32; i++)
@@ -1549,9 +1591,12 @@ void Key_Procces(void)
             }
             //-----------------------
         }
-        if(j > 2)
+        if(Test_Mode_Timer == 0)
         {
-            Key_Value = KEY_FAIL;
+	        if(j > 2)
+	        {
+	           Key_Value = KEY_FAIL;
+	        }
         }
         //---- Bridge case -----
         if((temp_key_a & ((1UL << (KEY_SB0 - 1)) | (1UL << (KEY_SB1 - 1)) | (1UL << (KEY_SB3 - 1)) | (1UL << (KEY_SB5 - 1)) | (1UL << (KEY_SB7 - 1)) | (1UL << (KEY_SB9 - 1))))
