@@ -21,7 +21,7 @@
 #define CN4_LED_PWM
 //#define FAN_SWAP_ACTIVE // normal ITS slider da bu satir kapali olmali
 #define BRIDGE_AB_ACTIVE
-#define BRIDGE_CD_ACTIVE
+//#define BRIDGE_CD_ACTIVE
 //#define BRIDGE_EF_ACTIVE  // only 6 zone future
 
 //#define IRDA_CONTROL_ACTIVE

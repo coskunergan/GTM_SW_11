@@ -767,10 +767,10 @@ void Send_Command_Uart(void)
         case ZONE2:
             uart_buffer[4] = 0x40;
             break;
-        case ZONE3:
+        case ZONE4:
             uart_buffer[4] = 0x00;
             break;
-        case ZONE4:
+        case ZONE3:
             uart_buffer[4] = 0x80;
             break;
         default:
@@ -952,10 +952,10 @@ void Procces_Uart_Received(void)
                         Receive_Packet_Handle(ZONE2);
                         break;
                     case 0x00:
-                        Receive_Packet_Handle(ZONE3);
+                        Receive_Packet_Handle(ZONE4);
                         break;
                     case 0x80:
-                        Receive_Packet_Handle(ZONE4);
+                        Receive_Packet_Handle(ZONE3);
                         break;
                 }
             }
@@ -975,10 +975,10 @@ void Procces_Uart_Received(void)
                     Receive_Packet_Handle(ZONE2);
                     break;
                 case 0x00:
-                    Receive_Packet_Handle(ZONE3);
+                    Receive_Packet_Handle(ZONE4);
                     break;
                 case 0x80:
-                    Receive_Packet_Handle(ZONE4);
+                    Receive_Packet_Handle(ZONE3);
                     break;
             }
         }
